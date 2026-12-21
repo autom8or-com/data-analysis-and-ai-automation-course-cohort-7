@@ -39,7 +39,6 @@ datasets/**/*.xlsx
 curriculum/phase-1-excel/teaching-curriculum.md
 curriculum/phase-2a-python/teaching-curriculum.md
 
-
 # Phase 1 project specs — released at Week 7
 # Phase 1 project datasets — released at Week 7
 # Phase 1 project solutions (instructor-only, on Google Drive)
@@ -91,31 +90,9 @@ curriculum/phase-2b-sql/weeks-01-08-teaching/week-01-select-where-order-by/02-th
 curriculum/phase-2b-sql/weeks-01-08-teaching/week-02-groupby-aggregates-having/01-wednesday/solutions/
 curriculum/phase-2b-sql/weeks-01-08-teaching/week-02-groupby-aggregates-having/02-thursday/solutions/
 
-# Phase 3 — all weeks hidden until Phase 3 starts
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-01-data-infrastructure-setup/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-02-error-handling-and-dashboard/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-03-ai-content-creation/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-04-lead-capture-and-crm/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-05-marketing-analytics/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-06-marketing-demo-day/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-07-order-processing/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-08-invoicing-and-revenue/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-09-customer-communication/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-10-revenue-operations-demo/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-11-inventory-management/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-12-production-planning/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-13-delivery-and-logistics/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-14-operations-demo/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-15-system-integration/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-16-advanced-analytics/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-17-production-readiness/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-18-ai-agents/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-19-advanced-prompting-and-pipelines/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-20-customer-facing-forms/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-21-dashboard-and-polish/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-22-productionization/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-23-capstone-development/
-curriculum/phase-3-ai-automation/weeks-01-24-teaching/week-24-final-presentations/
+# Phase 3 (8-week v2.0) — solutions stay instructor-only (Drive), even after a week is released
+curriculum/phase-3-ai-automation/weeks-01-08-teaching/week-01-credentials-and-first-workflows/01-wednesday/solutions/
+curriculum/phase-3-ai-automation/weeks-01-08-teaching/week-01-credentials-and-first-workflows/02-thursday/solutions/
 
 # Python bytecode cache (e.g. from running the validator locally)
 __pycache__/
@@ -132,3 +109,4 @@ curriculum/phase-2b-sql/weeks-01-08-teaching/week-07-ctes-and-advanced-analytics
 curriculum/phase-2b-sql/weeks-01-08-teaching/week-07-ctes-and-advanced-analytics/02-thursday/solutions/
 curriculum/phase-2b-sql/weeks-01-08-teaching/week-08-end-to-end-analysis/01-wednesday/solutions/
 curriculum/phase-2b-sql/weeks-01-08-teaching/week-08-end-to-end-analysis/02-thursday/solutions/
+

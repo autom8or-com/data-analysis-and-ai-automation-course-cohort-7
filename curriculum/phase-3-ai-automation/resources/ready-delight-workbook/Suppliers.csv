@@ -1,0 +1,6 @@
+supplier_id,name,contact_name,phone,email,products_supplied,lead_time_days
+SUP-001,Kano Groundnut Growers,Musa Abdullahi,+2348031234501,orders@kanogroundnut.example,Raw groundnut,5
+SUP-002,Ibadan Packaging Co.,Funmi Adeyemi,+2348052234502,sales@ibadanpack.example,"Jars, pouches, labels",3
+SUP-003,Ogun Honey Farms,Tunde Bakare,+2348063234503,hello@ogunhoney.example,Honey,4
+SUP-004,Lagos Sugar & Spice,Chioma Eze,+2348074234504,info@lagosspice.example,"Sugar, spice mix, salt",2
+SUP-005,Kaduna Oil Mills,Ibrahim Sani,+2348085234505,supply@kadunaoil.example,Groundnut oil,6

@@ -69,10 +69,14 @@ Each `teaching-curriculum.md` is the authoritative, fully detailed session plan.
 - Deliverable: Streamlit app deployed to Streamlit Community Cloud via GitHub
 
 **Phase 3 — AI Automation**
-- 24 weeks, 90-minute sessions, structured into 7 internal Modules (not "phases" — avoid that word to prevent confusion with the programme-level phase numbering)
+- 8 weeks (v2.0, Nov 2026; replaced the 24-week/7-Module v1.0 — see git history), 90-minute sessions, 16 sessions. Avoid the word "phase" for internal parts of it, to prevent confusion with programme-level phase numbering
 - Teaching case: Ready Delight Foods and Confectioneries (Nigerian peanut SME)
-- Data lives in NocoDB (self-hosted), not in CSV files — students build the database in Module 1
+- Data lives in each student's own Google Sheets workbook (no NocoDB, no CSV files) — students build it in Week 1
+- Week 1 opens with a credentials lab: Google OAuth via each student's **own** Google Cloud OAuth app, set up pre-course with `resources/google-oauth-setup-guide.md` (a shared unverified app is capped at 100 lifetime users; each app stays in Testing, so sign-ins expire every 7 days), a personal OpenRouter key (the LLM provider for the whole phase), and a personal Telegram bot
+- Out of scope in v2.0: NocoDB, Streamlit, AI coding tools (v0/Cursor/Bolt), Instagram/Facebook/WhatsApp APIs
 - `lecture-materials/` subfolder is `workflows/` (n8n JSON exports), not `notebooks/`
+- Each session has `slides/deck.html`, built by `curriculum/phase-3-ai-automation/tools/slides/build.py` from `content/wNN_day.py` (actuarial-naija tokens; figures computed from `resources/ready-delight-workbook/` by `data.py` — never typed). The class presents from the Streamlit app `curriculum/phase-3-ai-automation/app/streamlit_app.py` (top nav: one menu per released week → Wednesday / Thursday); run it from the repo root so `.streamlit/config.toml` applies
+- After rebuilding any deck, run `python tools/slides/qa.py` (Playwright; `pip install -r tools/slides/requirements-qa.txt && python -m playwright install chromium`). It checks layout, diagram geometry (via the `data-qa` roles `draw.py` emits — keep them when adding shapes), fonts, navigation, print, and that every ₦ figure exists in the reference workbook; `--app URL` smoke-tests the Streamlit app, `--shots DIR` writes one PNG per slide. A deck is not done until it passes. CI re-runs it on every PR touching Phase 3 (`.github/workflows/phase3-slides-qa.yml`): secret scan of workflow JSON, deck rebuild must be byte-identical (never hand-edit `deck.html`), slide QA, app smoke test; slide screenshots are uploaded as the `phase3-qa` artifact
 
 ## Content visibility and progressive disclosure
 
@@ -168,6 +172,18 @@ A sibling of the Phase 2a pipeline, adapted for SQL. Invoked with `/sql-content-
 - **Isolation:** SQL branches are `content/sql-week-NN-slug` (never `content/week-*`), and a separate workflow `.github/workflows/sql-content-publish.yml` (trigger `content/sql-week-*`) creates the PR + Telegram. The two pipelines never cross-fire.
 - **Publish ordering (fixes a Phase 2a defect):** `/sql-week-publish` uploads solutions to Drive **and writes `.drive-solutions-url` before the git commit**, so the file is in the commit that triggers the workflow. The workflow never silently falls back to a generic parent-folder link — if the URL file is missing it sends an explicit `⚠ solutions link unavailable` warning instead of a wrong link. (In Phase 2a the URL file was written after the push, so Week 5's facilitator Telegram link pointed at the whole phase folder.)
 - Checkpoint/context caches: `.pipeline-cache/sql-week-NN-generation-state.json` and `.pipeline-cache/sql-week-NN-context.json`. Validation needs `pip install jupysql` on top of the nbformat/nbconvert deps.
+
+## Phase 3 n8n content pipeline
+
+The third sibling, for Phase 3 (AI Automation). Invoked with `/n8n-content-generator N` (or no arg: the lowest week without both decks built). It orchestrates `/n8n-week-context` → `/n8n-workflow-build` + `/n8n-workflow-validate` (per workflow) → `/n8n-slides-build` (per day) → `/n8n-week-publish`. Mechanical steps live in one tested script: `.claude/skills/n8n-content-generator/scripts/pipeline.py` (`next-week`, `context`, `scaffold`, `checkpoint`, `pin`, `export`, `scan`, `check`).
+
+**Key differences from the Python/SQL pipelines:**
+- **Lecture materials are n8n workflows**, built through the n8n connector on the instructor's **personal** instance (folder `Pora-Cohort7-Phase3-Automation`) — never the student-facing PORA instance. After every create/update, credentials not owned by `INSTRUCTOR_N8N_PROJECT_ID` are stripped (n8n auto-attaches another user's OpenRouter key on this instance).
+- **Validation pass 1** runs each workflow with pinned reference-workbook rows (`pipeline.py pin <Tab>`) and asserts node outputs against a spec (`pipeline.py check`); specs are computed from `data.py` and saved beside the gitignored solutions for the grader. **Pass 2** (live, real messages) runs only with `PHASE3_LIVE_RUN=1`, on a temporary copy, to the instructor's test inbox/bot/workbook named in `LIVE_TEST_*` / `LIVE_CRED_*`.
+- **Slides** are content files gated by `qa.py` plus a screenshot review against `.claude/skills/n8n-content-generator/references/slide-design-rubric.md` (the instructor's Week 1 feedback).
+- **Isolation:** branches are `content/n8n-week-NN-slug`; `.github/workflows/n8n-content-publish.yml` (trigger `content/n8n-week-*`) creates the PR titled `Phase 3 AI Automation — Week N: …` and the Telegram note; `phase3-slides-qa.yml` re-checks the PR. `pr-commands.yml` accepts that title prefix and names the right phase and generator in its messages. Same publish ordering as SQL: Drive upload + `.drive-solutions-url` before the commit.
+- **Rework:** the shared Content Rework Routine must route branches starting `content/n8n-week-` to the `/n8n-content-generator` rework flow (update the Routine prompt when setting it up).
+- Checkpoint/context caches: `.pipeline-cache/n8n-week-NN-generation-state.json`, `n8n-week-NN-context.json`, `n8n-week-NN-specs/`, `n8n-week-NN-runs/`. Programme week offset: `PHASE_3_WEEK_OFFSET` (default 28: Python 8, SQL 16, + 2b 8 + 2c 4).
 
 ## Interruption recovery
 

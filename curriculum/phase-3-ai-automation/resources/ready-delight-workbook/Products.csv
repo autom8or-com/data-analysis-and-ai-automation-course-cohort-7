@@ -1,0 +1,11 @@
+product_id,name,category,unit_price,unit_cost,stock_on_hand,reorder_level,supplier_id,description
+PRD-001,Roasted Groundnut 250g,Roasted snacks,1500,850,64,20,SUP-001,"Classic salted roasted groundnut, 250g pouch"
+PRD-002,Roasted Groundnut 500g,Roasted snacks,2800,1600,12,15,SUP-001,"Classic salted roasted groundnut, 500g pouch"
+PRD-003,Smooth Peanut Butter 350g,Spreads,3500,2000,40,15,SUP-001,"Smooth peanut butter, no added palm oil"
+PRD-004,Crunchy Peanut Butter 350g,Spreads,3500,2000,9,15,SUP-001,Crunchy peanut butter with roasted pieces
+PRD-005,Kuli-Kuli 200g,Traditional snacks,1200,600,55,20,SUP-005,"Crunchy groundnut cake, Northern style"
+PRD-006,Coated Peanuts 150g,Coated snacks,1000,520,80,25,SUP-004,Crispy flour-coated peanuts
+PRD-007,Spicy Pepper Peanuts 200g,Coated snacks,1300,700,18,20,SUP-004,Coated peanuts with suya pepper spice
+PRD-008,Honey Roasted Peanuts 200g,Roasted snacks,1800,1050,30,15,SUP-003,Peanuts roasted in Ogun honey
+PRD-009,Peanut Brittle 100g,Confectionery,900,450,46,20,SUP-004,Groundnut candy bar
+PRD-010,Party Pack Mix 1kg,Bulk,6500,3900,7,5,SUP-001,"Mixed roasted, coated and spicy peanuts for events"

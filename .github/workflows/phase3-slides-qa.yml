@@ -1,0 +1,163 @@
+name: Phase 3 — Slides & Workflow QA
+
+# Independent gate for Phase 3 (AI Automation) content. The content step runs the
+# same qa.py before it pushes; this job re-runs it from a clean checkout so a PR
+# never merges on the generator's own word.
+#
+#   1. Workflow JSON   no credential blocks, no key- or token-shaped strings
+#   2. Reproducible    rebuilding the decks from content/*.py changes nothing
+#   3. Slide QA        tools/slides/qa.py — layout, diagram geometry, fonts,
+#                      navigation, print, ₦ figures sourced from the workbook
+#   4. App smoke       the Streamlit presentation app serves every built deck
+#
+# Screenshots of every slide and the JSON report are uploaded as an artifact,
+# so a reviewer can look at the deck from the PR without running anything.
+#
+# Merging is releasing (main is what students see). Making this a required
+# check is a branch-protection setting on main, done in GitHub, not here.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+# No `paths:` filter on purpose: a required check must report on every PR, or PRs
+# that don't touch Phase 3 could never merge. The first step skips the work instead.
+
+concurrency:
+  group: phase3-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PHASE: curriculum/phase-3-ai-automation
+      SLIDES: curriculum/phase-3-ai-automation/tools/slides
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Does this PR touch Phase 3?
+        id: scope
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          if echo "$CHANGED" | grep -qE '^(curriculum/phase-3-ai-automation/|\.github/workflows/phase3-slides-qa\.yml|\.streamlit/)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No Phase 3 files changed — nothing to check."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.scope.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+
+      - name: Install QA tools
+        if: steps.scope.outputs.run == 'true'
+        run: |
+          pip install -r "$SLIDES/requirements-qa.txt" -r "$PHASE/app/requirements.txt"
+          python -m playwright install --with-deps chromium
+
+      # ── 1. Workflow JSON must carry no secrets ──────────────────────
+      - name: Scan workflow JSON for secrets
+        if: steps.scope.outputs.run == 'true'
+        shell: python
+        run: |
+          import glob, json, os, re, sys
+          patterns = {
+              "OpenRouter key": r"sk-or-[A-Za-z0-9-]{20,}",
+              "OpenAI-style key": r"sk-[A-Za-z0-9]{32,}",
+              "Telegram bot token": r"\b\d{8,10}:[A-Za-z0-9_-]{35}\b",
+              "Google client secret": r"GOCSPX-[A-Za-z0-9_-]{20,}",
+              "Google OAuth token": r"ya29\.[A-Za-z0-9_-]{20,}",
+          }
+          bad = []
+          files = glob.glob(os.environ["PHASE"] + "/weeks-*/**/*.json", recursive=True)
+          for f in files:
+              text = open(f, encoding="utf-8").read()
+              wf = json.loads(text)
+              if any("credentials" in n for n in wf.get("nodes", [])):
+                  bad.append(f"{f}: a node still carries a credentials block")
+              for name, pat in patterns.items():
+                  if re.search(pat, text):
+                      bad.append(f"{f}: looks like it contains a {name}")
+          print(f"Scanned {len(files)} workflow files.")
+          for b in bad:
+              print("::error::" + b)
+          sys.exit(1 if bad else 0)
+
+      # ── 2. Decks must be rebuilt from source, not hand-edited ───────
+      - name: Rebuild decks and check they are reproducible
+        if: steps.scope.outputs.run == 'true'
+        run: |
+          cd "$SLIDES" && python build.py
+          cd "$GITHUB_WORKSPACE"
+          if ! git diff --quiet -- "$PHASE/weeks-01-08-teaching"; then
+            echo "::error::Committed decks differ from a fresh build. Run tools/slides/build.py and commit the result."
+            git diff --stat -- "$PHASE/weeks-01-08-teaching"
+            exit 1
+          fi
+
+      # ── 3 + 4. Slide QA and app smoke test ──────────────────────────
+      - name: Start the presentation app
+        if: steps.scope.outputs.run == 'true'
+        run: |
+          nohup streamlit run "$PHASE/app/streamlit_app.py" --server.port 8601 --server.headless true \
+            --browser.gatherUsageStats false > streamlit.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8601/_stcore/health && exit 0
+            sleep 2
+          done
+          echo "::error::Streamlit app did not start"; cat streamlit.log; exit 1
+
+      - name: Run slide QA
+        if: steps.scope.outputs.run == 'true'
+        # explicit bash turns on pipefail, so a qa.py failure is not hidden by tee
+        shell: bash
+        run: |
+          cd "$SLIDES"
+          python qa.py --app http://localhost:8601 --shots "$GITHUB_WORKSPACE/qa-shots" \
+            --json "$GITHUB_WORKSPACE/qa-report.json" | tee "$GITHUB_WORKSPACE/qa-output.txt"
+
+      - name: Write job summary
+        if: always() && steps.scope.outputs.run == 'true'
+        shell: python
+        run: |
+          import json, os
+          out = ["## Phase 3 slide QA", ""]
+          path = "qa-report.json"
+          if os.path.exists(path):
+              report = json.load(open(path, encoding="utf-8"))
+              out += ["| Deck | Slides | Errors | Warnings |", "|---|---|---|---|"]
+              for name, r in report.items():
+                  errs = sum(i["level"] == "error" for i in r["issues"])
+                  warns = sum(i["level"] == "warn" for i in r["issues"])
+                  out.append(f"| {name} | {r.get('slides', '—')} | {errs} | {warns} |")
+              for name, r in report.items():
+                  for i in r["issues"]:
+                      out.append(f"- **{i['level']}** `{name}` {i['slide']}: {i['msg']}")
+              out += ["", "Screenshots of every slide: see the **phase3-qa** artifact."]
+          else:
+              out.append("No report was produced — see the step logs.")
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write("\n".join(out) + "\n")
+
+      - name: Upload screenshots and report
+        if: always() && steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase3-qa
+          path: |
+            qa-shots/
+            qa-report.json
+            qa-output.txt
+            streamlit.log
+          if-no-files-found: ignore
+          retention-days: 14
