@@ -46,7 +46,8 @@ Students must complete these **before** Session 1. Payment problems and missing 
 
 1. **Accept the PORA n8n invite** email and set your n8n password.
 2. **Create your own Google OAuth app** (about 25 minutes, free) by following `resources/google-oauth-setup-guide.md`, and connect your Google Sheets and Gmail credentials in PORA n8n. Arrive with **Account connected**, or a screenshot of the exact error.
-3. **Create an OpenRouter account** and add **$5–10 of credit**.
+3. **Create an OpenRouter account** and add **$10 of credit** (not $5).
+   - $10 is the threshold that matters: an account that has bought at least $10 can make 1,000 free-model requests a day instead of 50, and failed attempts count against that cap. Below $10, a few retries while debugging use up the day. The credit itself also pays for cheap paid models, which are more reliable than free ones.
    - Naira cards often fail on USD charges because of bank FX limits. Use a dollar card (virtual or domiciliary) or OpenRouter's crypto option, and top up **before** the course, not during the lab.
    - Anyone who cannot pay in time tells the instructor; they use the instructor's capped fallback key until sorted.
 4. **Install Telegram** on your phone and create an account.
@@ -808,7 +809,7 @@ This week uses **n8n Agents**, the standalone agents built in n8n's Agents area,
 **Student accounts:**
 - Google account (Sheets, Gmail, Drive, Docs) — free
 - Own Google Cloud project + OAuth client — free, set up with `resources/google-oauth-setup-guide.md`
-- OpenRouter account with $5–10 credit — key with a spend limit
+- OpenRouter account with $10 credit (the 1,000-requests-a-day threshold for free models) — key with a spend limit
 - Telegram account + one bot from @BotFather — free (a second bot for the Week 6 Agent is recommended, also free)
 - GitHub account — free
 
