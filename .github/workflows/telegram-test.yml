@@ -8,6 +8,10 @@ name: Telegram — test delivery
 on:
   workflow_dispatch:
 
+# Sends only through the bot token; the GITHUB_TOKEN just needs to read the repo.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
