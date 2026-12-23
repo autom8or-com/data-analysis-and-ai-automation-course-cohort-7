@@ -173,7 +173,7 @@ body.presenting .stage{box-shadow:none}
   .reading .cover .cl{font-size:17px}
   .reading .cover .facts{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:36px}
   .reading .bar{position:sticky;height:56px;font-size:13px;gap:4px}
-  .reading #print{display:none}
+  .reading #print,.reading .bar .glyph{display:none}
   .reading .bar button{font-size:12.5px;min-height:44px;padding:6px 10px}
 }
 @media print{
@@ -325,6 +325,6 @@ def render(meta, slides):
             f'{FONTS}<style>{CSS}</style></head><body><div class="viewport"><div class="stage">{"".join(stages)}</div></div>'
             f'<div class="bar"><button id="prev" aria-label="Previous slide">◀ Prev</button><span id="count"></span>'
             f'<button id="next" aria-label="Next slide">Next ▶</button><span class="sep"></span>'
-            f'<button id="fs" title="F">Full screen ⛶</button><button id="print">Print / PDF</button>'
+            f'<button id="fs" title="F">Full screen<span class="glyph"> ⛶</span></button><button id="print">Print / PDF</button>'
             f'<span class="sep"></span><span class="keys">← → · click a half · F</span></div>'
             f'<script>{JS}</script></body></html>')
