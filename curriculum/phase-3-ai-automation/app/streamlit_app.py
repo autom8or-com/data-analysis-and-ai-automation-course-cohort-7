@@ -89,12 +89,12 @@ def session_page(idx: int):
         head, _, topic = title.partition(" — ")
         st.markdown(f'<div class="pa-shead"><div class="pa-kicker">{escape(head)}</div><h2>{escape(topic or head)}</h2>'
                     f'<div class="pa-rule"></div></div>', unsafe_allow_html=True)
-        left, right = st.columns([4, 1.2])
+        left, right = st.columns([3, 1.2])
         with left:
             st.caption("Move with **Prev** and **Next**, the arrow keys, or a swipe on a phone. "
                        "To present, use **Full screen ⛶** under the slide, or click the slide and press **F**.")
         with right:
-            st.download_button("Download the deck", html, file_name=f"pora-phase3-{week}-{day}.html", mime="text/html",
+            st.download_button("Download deck", html, file_name=f"pora-phase3-{week}-{day}.html", mime="text/html",
                                icon=":material/download:", use_container_width=True)
         components.html(html, height=680, scrolling=False)  # starting height; the deck then sizes its own frame
 

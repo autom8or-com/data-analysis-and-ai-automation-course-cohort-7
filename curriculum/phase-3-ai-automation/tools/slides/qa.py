@@ -250,6 +250,15 @@ def check_app(page, base):
         frame.click("#next")
         if not frame.inner_text("#count").startswith("2 /"):
             add("error", path, "Next does not advance the deck inside the app frame")
+        for width in (360, 700, 900, 1100):  # button text must stay inside its button
+            page.set_viewport_size({"width": width, "height": 1000})
+            page.wait_for_timeout(200)
+            spill = page.evaluate("""[...document.querySelectorAll('.stDownloadButton button')].filter(b => {
+                const t = b.querySelector('p').getBoundingClientRect(), o = b.getBoundingClientRect();
+                return t.left < o.left + 4 || t.right > o.right - 4; }).map(b => b.innerText)""")
+            if spill:
+                add("error", path, f"button text runs past its edge at {width}px: {spill}")
+        page.set_viewport_size({"width": 1440, "height": 1000})
         if "<div class=" in page.inner_text("body"):
             add("error", path, "raw markup printed on the session page")
     return issues
