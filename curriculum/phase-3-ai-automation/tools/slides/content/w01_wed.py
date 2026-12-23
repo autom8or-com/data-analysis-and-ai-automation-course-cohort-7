@@ -3,7 +3,7 @@
 Diagram facts come from the Week 1 workflows on n8n and their pinned test run
 (Telegram update used in the chat-ID exercise, 16 Nov 2026).
 """
-from deck import (AMBER_600, DANGER, EMERALD_800, INDIGO, INK_500, INK_600, INK_700, MONO, SKY_700, TEXT, WHITE,
+from deck import (AMBER_600, DANGER, EMERALD_800, INDIGO, INK_600, INK_700, MONO, SKY_700, TEXT, WHITE,
                   aside, md)
 from draw import Canvas
 
@@ -70,7 +70,7 @@ def anatomy():
     # items preview, tied to the connector it describes
     c.path([(390, cy + 4), (390, 270)], "muted", dashed=True, marker=False, width=1)
     c.rect(390, 270, 360, 74, WHITE, "#c1c7dd", rx=8, layer="nodes")
-    c.text(404, 290, "ITEMS ON THIS WIRE · 1 ITEM", 9.5, INK_500, MONO, 700, layer="nodes", ls="0.12em")
+    c.text(404, 290, "ITEMS ON THIS WIRE · 1 ITEM", 9.5, INK_600, MONO, 700, layer="nodes", ls="0.12em")
     c.text(404, 312, '[ { "text": "How far, Ready Delight team!', 11, INDIGO, MONO, layer="nodes")
     c.text(404, 330, '     Una groundnut sweet well well…" } ]', 11, INDIGO, MONO, layer="nodes")
     c.node(xs[0], y, w, h, "Run proof of life", "manual trigger", "TRIGGER", "person")
@@ -158,13 +158,15 @@ def oauth_sequence():
     c.rect(36, 136, 470, 196, "rgba(46,58,103,0.03)", "rgba(46,58,103,0.30)", rx=6)
     c.rect(36, 136, 44, 17, WHITE, "rgba(46,58,103,0.30)", rx=3)
     c.text(58, 148, "ALT", 9, INK_600, MONO, 700, "middle", "under", ls="0.12em")
-    c.text(88, 149, "[you are a test user on your own app]", 10, INK_600, MONO, layer="under")
+    c.rect(84, 140, 240, 12, "#eeeff3", rx=2, layer="labels")  # keeps the lifelines off the condition
+    c.text(88, 149, "[you are a test user on your own app]", 10, INK_600, MONO)
     msg("google", "you", 182, "3 · CONSENT SCREEN", "link")
     msg("you", "google", 212, "4 · ALLOW SHEETS", "brand")
     msg("google", "n8n", 242, "5 · TOKENS", "accent")
     c.chip(258, 262, "stored encrypted · refresh ≤ 7 days", "go")
     c.path([(46, 284), (496, 284)], "muted", dashed=True, marker=False, width=1)
-    c.text(52, 298, "[else]", 10, INK_600, MONO, layer="under")
+    c.rect(48, 289, 44, 12, "#eeeff3", rx=2, layer="labels")
+    c.text(52, 298, "[else]", 10, INK_600, MONO)
     msg("google", "you", 320, "ACCESS BLOCKED", "danger")
     msg("n8n", "sheets", 360, "6 · READ ROWS + TOKEN", "link")
     msg("sheets", "n8n", 390, "7 · ROWS", "muted", dashed=True)
@@ -240,7 +242,7 @@ def proof_trace():
     c.text(434, 376, "Ready Delight – proof of life", 13, "#222222", TEXT, 700, layer="nodes")
     c.text(434, 394, "same greeting, sent by n8n", 11.5, INK_600, TEXT, layer="nodes")
     c.legend([("arrow-link", "call with a credential"), ("dash-muted", "reply"), ("dash-accent", "last hop passes"),
-              ("danger", "what a wrong credential returns")], y=440)
+              ("box-#fdeeee-#cf3b3b", "what a wrong credential returns")], y=440)
     c.h = 456
     return c.render()
 
@@ -255,7 +257,7 @@ def chat_id_json():
              (3, '"id": 5550001234,', "hit"), (3, '"first_name": "Adaeze",', None), (3, '"type": "private"', None),
              (2, "},", None), (2, '"text": "hello"', None), (1, "}", None), (0, "}", None)]
     c.rect(10, 14, 470, 386, WHITE, "#d7dae1", rx=12)
-    c.text(28, 38, "WHAT THE TELEGRAM TRIGGER RECEIVES", 9.5, INK_500, MONO, 700, ls="0.12em")
+    c.text(28, 38, "WHAT THE TELEGRAM TRIGGER RECEIVES", 9.5, INK_600, MONO, 700, ls="0.12em")
     for i, (ind, s, mark) in enumerate(lines):
         y = 66 + i * 25
         if mark == "hit":
@@ -269,10 +271,10 @@ def chat_id_json():
     c.label(520, 200, "DRAG IT", color=EMERALD_800)
     c.node(560, 160, 200, 112, "Extract my chat ID", "chat_id = message.chat.id", "EDIT FIELDS", "focal", name_size=13)
     c.rect(560, 296, 200, 60, WHITE, "#c1c7dd", rx=8)
-    c.text(574, 318, "OUTPUT", 9.5, INK_500, MONO, 700, ls="0.12em")
+    c.text(574, 318, "OUTPUT", 9.5, INK_600, MONO, 700, ls="0.12em")
     c.text(574, 342, 'chat_id: "5550001234"', 11.5, INDIGO, MONO, 700)
     c.path([(660, 272), (660, 296)], "muted")
-    c.legend([("store", "path you follow"), ("focal", "the value you need")], y=424)
+    c.legend([("box-#f3f4f9-#c1c7dd", "path you follow"), ("focal", "the value you need")], y=424)
     c.h = 440
     return c.render()
 
@@ -283,13 +285,13 @@ def done_board():
         ("Google · Sheets", "Your own OAuth app", "Credential says Account connected", "dropdown shows “Ready Delight Workbook”"),
         ("Google · Gmail", "OAuth credential", "Proof-of-life email arrives", "subject: Ready Delight – proof of life"),
         ("OpenRouter", "API key + credit limit", "Write greeting returns text", "output field: text"),
-        ("Telegram", "your own bot", "Message lands on your phone", "starts with ✅ Proof of life"),
-        ("Chat ID", "from the exercise", "Edit Fields shows a number", "a number like 5550001234"),
+        ("Telegram", "Your own bot", "Message lands on your phone", "starts with ✅ Proof of life"),
+        ("Chat ID", "From the exercise", "Edit Fields shows a number", "a number like 5550001234"),
         ("Exported JSON", "Download from n8n", "Search it for your key", "0 matches — names and IDs only"),
     ]
     cells = "".join(f'<div class="tile go"><div class="tk">{a}</div><div class="tt">{b}</div><div class="tp">{c}</div>'
                     f'<div class="sig">{md(d)}</div></div>' for a, b, c, d in tiles)
-    return f'<div class="tiles" style="grid-template-columns:repeat(3,1fr)">{cells}</div>'
+    return f'<div class="tiles fill" style="grid-template-columns:repeat(3,1fr)">{cells}</div>'
 
 
 # ── 9 · error triage tree ──────────────────────────────────────────────────
@@ -335,7 +337,7 @@ def triage_tree():
             for k, ln in enumerate(out[:2]):
                 c.text(x + 46, y + 35 + k * 14, ln, 11, INK_600, TEXT, layer="nodes")
     c.node(*root, "Which node turned red?", "open the execution, read the error", "START", "warn")
-    c.legend([("warn", "start here"), ("brand", "where it failed"), ("step", "symptom → fix")])
+    c.legend([("warn", "start here"), ("brand", "where it failed"), ("box-#ffffff-#d7dae1", "symptom → fix")])
     return c.render()
 
 
@@ -343,13 +345,13 @@ def practice_board():
     qs = ["A classmate posts a screenshot that shows their API key. What do they do now, **in order**?",
           "Your OAuth **client secret** leaks. What can someone do with it — and what still needs **your** Google sign-in?",
           "You typed a key into an HTTP Request header field instead of a credential. Where has it ended up?"]
-    q = "".join(f'<div class="tile"><div class="tk">Question {i}</div><div class="tt" style="font-weight:600;font-size:15px;line-height:1.4">{md(t)}</div></div>'
+    q = "".join(f'<div class="tile"><div class="tk">Question {i}</div><div class="tt q">{md(t)}</div></div>'
                 for i, t in enumerate(qs, 1))
     exitc = ("<div class=\"tile go\"><div class=\"tk\">Exit check · before you leave</div>"
-             "<div class=\"tp\" style=\"font-size:14px;line-height:1.7\">✓ four credentials connected and named <b>Service – purpose</b><br>"
+             "<div class=\"tp todo\">✓ four credentials connected and named <b>Credential name - Your full name</b><br>"
              "✓ proof of life received on Telegram and Gmail<br>✓ chat ID saved somewhere you can find it<br>"
              "✓ OpenRouter key has a credit limit<br>✓ nothing activated on a shared bot</div></div>")
-    return f'<div class="tiles" style="grid-template-columns:1fr 1fr">{q}{exitc}</div>'
+    return f'<div class="tiles fill" style="grid-template-columns:1fr 1fr">{q}{exitc}</div>'
 
 
 SLIDES = [
@@ -379,7 +381,7 @@ SLIDES = [
                     steps=["Set a **credit limit on the OpenRouter key itself**, not only the account.",
                            "Allow Google **only the scopes** a workflow needs.",
                            "Make **one bot per student** — never share a token."],
-                    note=("If it leaks", "Kill it first (right-hand column), then update the credential in n8n once.")),
+                    note=("If it leaks", "Kill it first (the “How to kill it” column), then update the credential in n8n once.")),
      "cols": "1fr 300px"},
 
     {"sec": "keys", "kind": "figure", "kicker": "Credentials · your own Google app", "title": "Your own OAuth app: two values cross between Google and n8n",

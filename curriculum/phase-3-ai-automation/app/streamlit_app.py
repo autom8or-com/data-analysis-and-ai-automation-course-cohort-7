@@ -47,7 +47,7 @@ STRANDS = {"found": ("#2e3a67", "#2e3a67", "Foundations"), "market": ("#4597bc",
 sys.path.insert(0, str(PHASE_DIR / "tools" / "slides"))
 import data as workbook  # noqa: E402  (reference workbook figures, computed from the CSVs)
 
-st.set_page_config(page_title="PORA · Phase 3 AI Automation", page_icon=":material/slideshow:", layout="wide")
+st.set_page_config(page_title="PORA · Phase 3 AI Automation", page_icon=str(Path(__file__).with_name("favicon.png")), layout="wide")
 brand.apply()
 
 
@@ -89,14 +89,14 @@ def session_page(idx: int):
         head, _, topic = title.partition(" — ")
         st.markdown(f'<div class="pa-shead"><div class="pa-kicker">{escape(head)}</div><h2>{escape(topic or head)}</h2>'
                     f'<div class="pa-rule"></div></div>', unsafe_allow_html=True)
-        left, right = st.columns([5, 1.2])
+        left, right = st.columns([3, 1.2])
         with left:
-            st.caption("Present with **Full screen ⛶** in the bar under the slide (or click the slide and press **F**). "
-                       "Click the right half of a slide to go forward, the left half to go back; arrow keys work too.")
+            st.caption("Move with **Prev** and **Next**, the arrow keys, or a swipe on a phone. "
+                       "To present, use **Full screen ⛶** under the slide, or click the slide and press **F**.")
         with right:
-            st.download_button("Download the deck", html, file_name=f"pora-phase3-{week}-{day}.html", mime="text/html",
+            st.download_button("Download deck", html, file_name=f"pora-phase3-{week}-{day}.html", mime="text/html",
                                icon=":material/download:", use_container_width=True)
-        components.html(html, height=780, scrolling=False)
+        components.html(html, height=680, scrolling=False)  # starting height; the deck then sizes its own frame
 
         session_dir = WEEKS_DIR / week / day
         files = [(f, "Demo") for f in sorted((session_dir / "lecture-materials" / "workflows").glob("*.json"))] + \
@@ -120,6 +120,32 @@ def session_page(idx: int):
     return page
 
 
+# (title, icon, url path, file) — students reach these from the "Set up" menu; the URLs are linked from the guides
+GUIDES = [("Credentials", ":material/key:", "credentials-setup", "credentials-setup-guide.md"),
+          ("Google sign-in", ":material/login:", "google-setup", "google-oauth-setup-guide.md")]
+
+
+def guide_page(file_name: str):
+    def page():
+        text = (PHASE_DIR / "resources" / file_name).read_text(encoding="utf-8")
+        _, mid, _ = st.columns([1, 5, 1])
+        with mid, st.container(key="guide"):
+            # the brand heading sizes suit hero text; a step-by-step guide needs reading sizes
+            st.markdown("<style>.st-key-guide h1{font-size:34px!important;line-height:1.15!important}"
+                        ".st-key-guide h2{font-size:23px!important;line-height:1.25!important}"
+                        ".st-key-guide h3{font-size:18px!important;line-height:1.3!important}"
+                        ".st-key-guide td code{white-space:normal;overflow-wrap:anywhere}"
+                        "@media(max-width:640px){.st-key-guide h1{font-size:27px!important}"
+                        ".st-key-guide h2{font-size:20px!important}"
+                        ".st-key-guide td,.st-key-guide th{padding:6px 8px!important;font-size:14px}"
+                        ".st-key-guide td a{overflow-wrap:anywhere}}</style>", unsafe_allow_html=True)
+            st.markdown(text.replace("$", "\\$"))  # an unescaped $ starts LaTeX in Streamlit
+            st.download_button("Download this guide", text, file_name=file_name, mime="text/markdown",
+                               icon=":material/download:")
+
+    return page
+
+
 def url_for(idx: int) -> str:
     week, day, _ = SESSIONS[idx]
     return f"w{week_number(week):02d}-{day[3:6]}"
@@ -137,6 +163,7 @@ def home():
     cta = f'<a class="primary" href="{url_for(first)}" target="_self">Start with Week 1 · {DAYS[SESSIONS[first][1]]} →</a>'
     if latest != first:
         cta += f'<a href="{url_for(latest)}" target="_self">Latest: Week {week_number(lw)} · {DAYS[ld]}</a>'
+    cta += '<a href="credentials-setup" target="_self">Set up your credentials</a>'
     hero = f"""<div class="pa-hero">
   <div class="pa-brandline">PORA Academy · Cohort 7 · <b>Phase 3</b> · AI Automation</div>
   <h1>Automate a real Nigerian business in eight weeks</h1>
@@ -218,7 +245,8 @@ if not SESSIONS:
     st.stop()
 
 PAGES = [st.Page(home, title="Course", icon=":material/home:", url_path="course", default=True)]
-nav_sections = {"": [PAGES[0]]}
+nav_sections = {"": [PAGES[0]],
+                "Set up": [st.Page(guide_page(f), title=t, icon=i, url_path=u) for t, i, u, f in GUIDES]}
 for i, (week, day, _) in enumerate(SESSIONS):
     pg = st.Page(session_page(i), title=DAYS[day], icon=":material/slideshow:", url_path=f"w{week_number(week):02d}-{day[3:6]}")
     PAGES.append(pg)

@@ -13,7 +13,9 @@ Instructor repository for the full programme curriculum, session materials, and 
 | **Class size** | 120 students → 12 in-class groups of 10 → 4 project teams of 30 |
 | **Project teams** | Revealed at Week 7 of Phase 1; same teams carry through Phase 2c |
 | **AI tool** | DeepSeek (introduced Week 4 of each Phase 2 language) |
-| **Infrastructure** | Google Colab (Phases 1–2c); self-hosted n8n + NocoDB on Coolify (Phase 3) |
+| **Infrastructure** | Google Colab (Phases 1–2c); self-hosted n8n on Coolify (Phase 3) |
+| **Phase 3 slides and setup guides** | <https://learn.aiautom8or.com> |
+| **Phase 3 n8n (students log in here)** | <https://pora.aiautom8or.com> |
 | **Teaching team** | Annet, Samuel, Becky (Phases 1–2); solo (Phase 3) |
 
 ---
@@ -61,16 +63,15 @@ flowchart LR
 
     P2C --> P3
 
-    subgraph P3["Phase 3 — AI Automation  (24 weeks)"]
+    subgraph P3["Phase 3 — AI Automation  (8 weeks)"]
         direction TB
-        M1["Module 1 · Foundations\nWks 1–2 · NocoDB + n8n basics"]
-        M2["Module 2 · Marketing Automation\nWks 3–6 · AI content · CRM · Social media"]
-        M3["Module 3 · Revenue Operations\nWks 7–10 · Orders · Invoicing · Payments"]
-        M4["Module 4 · Business Operations\nWks 11–14 · Inventory · Logistics"]
-        M5["Module 5 · Integration & AI\nWks 15–19 · AI Agents · Prompt Engineering · RAG"]
-        M6["Module 6 · Client-Facing\nWks 20–21 · Order form · Status page · Dashboard"]
-        M7["Module 7 · Capstone\nWks 22–24 · New business · Full system · Presentations"]
-        M1 --> M2 --> M3 --> M4 --> M5 --> M6 --> M7
+        W1["Wks 1–2 · Foundations\nCredentials · workbook · n8n essentials · AI content"]
+        W3["Week 3 · Marketing\nLeads and follow-up"]
+        W4["Week 4 · Revenue\nOrders and invoices"]
+        W5["Week 5 · Operations\nInventory and delivery"]
+        W6["Week 6 · AI agents\nn8n Agent on Telegram"]
+        W7["Wks 7–8 · Capstone\nIntegration · build · presentations"]
+        W1 --> W3 --> W4 --> W5 --> W6 --> W7
     end
 
     P3 --> Z([🏁 Programme Complete])
@@ -143,7 +144,7 @@ data-analysis-and-ai-automation-course-cohort-7/
 | **2a — Python** | Google Colab + pandas | 2 hrs | 8 | Olist (11 CSVs) | `curriculum/phase-2a-python/teaching-curriculum.md` |
 | **2b — SQL** | Google Colab + SQLite | 2 hrs | 8 | Olist (SQLite in-memory) | `curriculum/phase-2b-sql/teaching-curriculum.md` |
 | **2c — Capstone** | Streamlit + GitHub | 2 hrs | 4 | Olist | `curriculum/phase-2c-capstone/teaching-curriculum.md` |
-| **3 — AI Automation** | n8n + NocoDB + Streamlit | 90 min | 24 | Ready Delight Foods (NocoDB) | `curriculum/phase-3-ai-automation/teaching-curriculum.md` |
+| **3 — AI Automation** | n8n + Google Sheets | 90 min | 8 | Ready Delight Foods (each student's own Google Sheet) | `curriculum/phase-3-ai-automation/teaching-curriculum.md` |
 
 ---
 
@@ -213,7 +214,7 @@ All three phases use the same 11 CSVs packed in `datasets/phase-2-python-sql/oli
 
 ### Phase 3 — Ready Delight Foods
 
-Data is created by students inside NocoDB during Module 1. There is no pre-existing CSV. The NocoDB instance is provisioned on the shared Coolify server before Week 1.
+Each student builds the data in their own Google Sheets workbook in Week 1. A reference copy is in `curriculum/phase-3-ai-automation/resources/ready-delight-workbook/`. Set-up guides and slides: <https://learn.aiautom8or.com>.
 
 ---
 

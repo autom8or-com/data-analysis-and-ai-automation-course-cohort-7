@@ -29,7 +29,7 @@ h1,h2,h3,h4,h5{font-family:var(--display)!important;font-weight:400!important;co
 .block-container{padding-top:3.2rem;padding-bottom:3rem;max-width:1240px}
 .stDownloadButton button,.stLinkButton a{border-radius:10px!important;border-color:var(--ind2)!important;color:var(--ind)!important;font-weight:700}
 .stDownloadButton button:hover{border-color:var(--ind)!important;background:var(--ind05)!important}
-[data-testid="stPageLink"] a span{font-family:var(--mono);font-size:13px;color:var(--ind)}
+[data-testid="stPageLink"] a span:not([data-testid="stIconMaterial"]){font-family:var(--mono);font-size:13px;color:var(--ind)}
 
 /* ── home: hero ─────────────────────────────────────────────── */
 .pa-hero{position:relative;overflow:hidden;background:var(--ind7);border-radius:20px;padding:44px 52px 34px;color:#fff;margin-bottom:22px}
@@ -73,7 +73,7 @@ h1,h2,h3,h4,h5{font-family:var(--display)!important;font-weight:400!important;co
 .pa-stat.hot{background:var(--gold1);border-color:var(--amber)}
 .pa-stat.hot .n{color:#7a4f12}
 .pa-stat .l{font-size:13px;color:var(--ink6);margin-top:2px}
-.pa-src{font-family:var(--mono);font-size:11px;color:var(--ink4);margin-top:10px}
+.pa-src{font-family:var(--mono);font-size:11px;color:var(--ink5);margin-top:10px}
 
 /* ── home: the 8-week map ──────────────────────────────────── */
 .pa-weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
@@ -93,7 +93,7 @@ h1,h2,h3,h4,h5{font-family:var(--display)!important;font-weight:400!important;co
 .pa-week .go a{font-family:var(--mono);font-size:12px;font-weight:700;text-decoration:none!important;padding:7px 12px;border-radius:99px;
   background:var(--em1);border:1px solid var(--em);color:var(--em8)!important}
 .pa-week .go a:hover{background:var(--em);color:#fff!important}
-.pa-week .go .soon{font-family:var(--mono);font-size:11.5px;color:var(--ink4);padding:7px 0}
+.pa-week .go .soon{font-family:var(--mono);font-size:11.5px;color:var(--ink5);padding:7px 0}
 .pa-legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px}
 .pa-legend span{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--ink6)}
 .pa-legend i{width:22px;height:5px;border-radius:3px;background:var(--c)}
@@ -104,16 +104,30 @@ h1,h2,h3,h4,h5{font-family:var(--display)!important;font-weight:400!important;co
 .pa-step{width:30px;height:30px;border-radius:50%%;border:1.5px solid var(--ind);display:flex;align-items:center;justify-content:center;
   font-family:var(--mono);font-weight:700;font-size:13px;color:var(--ind)}
 .pa-foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:40px;padding-top:16px;border-top:1px solid var(--ink1);
-  font-family:var(--mono);font-size:11.5px;color:var(--ink4)}
+  font-family:var(--mono);font-size:11.5px;color:var(--ink5)}
 
 /* ── session header ────────────────────────────────────────── */
+.pa-shead{padding-bottom:10px}
+/* the deck sets its own iframe height; let Streamlit's fixed-height wrapper follow it */
+.stElementContainer:has(>iframe.stIFrame),.stElementContainer:has(>[data-testid="stIFrame"]){flex:0 0 auto!important;height:auto!important}
+[data-testid="stIFrame"]{display:block;scroll-margin-top:62px}
+/* Streamlit cuts button text with an ellipsis; file names must be readable in full */
+.stDownloadButton button [data-testid="stMarkdownContainer"],.stDownloadButton button p{white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere}
+.stDownloadButton button{height:auto!important}
 .pa-shead .pa-kicker{margin-bottom:2px}
 .pa-shead h2{font-family:var(--display)!important;font-size:30px!important;color:var(--ind)!important;margin:0!important;padding:0!important}
 @media (max-width:900px){.pa-weeks{grid-template-columns:1fr 1fr}.pa-case,.pa-how{grid-template-columns:1fr}.pa-hero h1{font-size:38px!important}}
+@media (max-width:560px){.pa-hero{padding:30px 22px 28px;border-radius:16px}.pa-hero h1{font-size:34px!important}
+  .pa-hero p.lede{font-size:16.5px}.pa-cta a{width:100%%;text-align:center}
+  .pa-facts{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+  .pa-weeks{grid-template-columns:1fr;gap:12px}.pa-week{min-height:0}.pa-h2{font-size:26px}.pa-card{padding:20px 18px}
+  }
 </style>
 """ % {"ap": APERTURE, "spectrum": SPECTRUM}
 
 
 def apply():
+    # qa.py reads the version from this class, so it can refuse to test a version the live site does not run
+    st.markdown(f'<i class="pa-streamlit-{st.__version__.replace(".", "_")}" style="display:none"></i>', unsafe_allow_html=True)
     # no blank lines: Markdown would end the HTML block and print the rest of the CSS as text
     st.markdown("\n".join(line for line in CSS.splitlines() if line.strip()), unsafe_allow_html=True)

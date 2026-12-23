@@ -36,9 +36,10 @@ The scan must pass. → `publishing.gitkeep_removed = true`
 
 ### P3 — Rebuild check
 ```bash
-cd curriculum/phase-3-ai-automation/tools/slides && python build.py && python qa.py
+cd curriculum/phase-3-ai-automation/tools/slides && python build.py && python qa.py --app http://localhost:8601
 ```
-Both must pass on the committed content files (CI will fail the PR otherwise).
+Both must pass on the committed content files (CI will fail the PR otherwise). Start the app as in
+`/n8n-slides-build`; if it cannot run here, drop `--app` and say so in the summary.
 
 ### P4 — Drive upload and `.drive-solutions-url` (BEFORE the commit)
 Same ordering contract as the SQL pipeline: the push triggers the workflow that reads

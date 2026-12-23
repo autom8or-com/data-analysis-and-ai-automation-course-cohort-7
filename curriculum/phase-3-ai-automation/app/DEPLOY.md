@@ -1,11 +1,13 @@
 # Deploying the Phase 3 presentation app on Coolify
 
+**Live at <https://learn.aiautom8or.com>.** Coolify → Automation project → `pora-phase3-slides`. Pushes to `main` that touch Phase 3 redeploy it. The steps below are for setting it up again elsewhere.
+
 The app is public: anyone with the link can browse the released decks and download the demo and exercise workflows. Solutions are gitignored, so they are never in the repo or the image.
 
 ## What the server needs
 
 - The Coolify server that already runs n8n (any Docker host works the same way)
-- A subdomain for the app, e.g. `slides.<your-domain>`
+- A subdomain for the app, e.g. `learn.<your-domain>`
 - About 256–512 MB of RAM; no database, no secrets, no environment variables
 
 ## One-time setup
@@ -17,7 +19,7 @@ The app is public: anyone with the link can browse the released decks and downlo
    - **Base directory:** `/` (the build context must be the repo root)
    - **Dockerfile location:** `/curriculum/phase-3-ai-automation/app/Dockerfile`
    - **Ports exposes:** `8501`
-   - **Domains:** `https://slides.<your-domain>` — Coolify's proxy issues the HTTPS certificate
+   - **Domains:** `https://learn.<your-domain>` — Coolify's proxy issues the HTTPS certificate
 3. **Health check:** the image has one built in (`/_stcore/health`); Coolify picks it up. If you set one in the UI instead, use path `/_stcore/health`, port `8501`.
 4. **Auto deploy:** turn on "Auto Deploy" so every push to `main` redeploys.
 5. Deploy, then open the domain and check the home page, one deck, Full screen and a workflow download.
