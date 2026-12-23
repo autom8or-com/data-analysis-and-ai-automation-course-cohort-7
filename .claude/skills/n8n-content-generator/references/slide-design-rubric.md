@@ -33,3 +33,10 @@ Headline ≤ 2 lines. Lede one or two sentences. Steps start with a verb. Nigeri
 ## 6. Each session's deck covers, in order
 cover → the business problem → key concepts → flow logic of the demo → expected results →
 the exercise (with its trap) → error handling → tips/practice or homework.
+
+## 7. Name the file to import, on the slide where students use it
+Every workflow file the app offers for a session (each demo in `lecture-materials/workflows/` and each
+starter in `exercises/`) is named on the slide where students first open it: the first step reads
+"Import `wNN-day-….json`", or, on a full-width slide with no step list, the lede starts with it.
+Solution files are never named on a slide. `qa.py` fails a deck that breaks either half of this rule.
+*Correction: Week 1 Thursday named none of its files, so students wouldn't know which download to use.*

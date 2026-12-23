@@ -23,6 +23,7 @@ Usage (from tools/slides):
 Exit code 1 when any error is found; warnings never fail the run.
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -154,17 +155,31 @@ def check_deck(page, name, deck_path, shots):
     page.evaluate("""() => { document.body.classList.add('presenting');
       document.querySelector('.stage').style.transform = 'translate(-50%,-50%) scale(1)'; }""")
     allowed = allowed_naira()
+    deck_text = []
     for n, sid in enumerate(ids, 1):
         page.evaluate("(id) => document.querySelectorAll('.slide').forEach(s => s.classList.toggle('active', s.id === id))", sid)
         for level, msg in page.evaluate(SLIDE_JS, sid):
             add(level, f"{n:02d} {sid}", msg)
         text = page.evaluate("(id) => document.getElementById(id).textContent", sid)
+        deck_text.append(text)
         for fig in sorted(set(re.findall(r"₦[\d,]+", text))):
             if fig not in allowed:
                 add("error", f"{n:02d} {sid}", f"{fig} is not a figure from the reference workbook (CLAUDE.md: never state an unverified figure)")
         if shots:
             os.makedirs(shots, exist_ok=True)
             page.locator(f"#{sid}").screenshot(path=os.path.join(shots, f"{name}-{n:02d}-{sid}.png"))
+
+    # every file the app offers for this session must be named on a slide, so students know
+    # which file to import at which point (Week 1 feedback: Thursday named none of its files)
+    session = os.path.dirname(os.path.dirname(deck_path))
+    all_text = " ".join(deck_text)
+    for folder in ("lecture-materials/workflows", "exercises"):
+        for f in sorted(glob.glob(os.path.join(session, folder, "*.json"))):
+            if os.path.basename(f) not in all_text:
+                add("error", "-", f"no slide names {os.path.basename(f)} — add an “Import `…`” step where students use it")
+    for f in sorted(glob.glob(os.path.join(session, "solutions", "**", "*.json"), recursive=True)):
+        if os.path.basename(f) in all_text:
+            add("error", "-", f"a slide names the solution file {os.path.basename(f)} — solutions are never shown to students")
 
     # print: one page per slide
     page.emulate_media(media="print")

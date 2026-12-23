@@ -1,0 +1,142 @@
+{
+  "name": "W01 Wed · Demo · Send proof-of-life greeting",
+  "nodes": [
+    {
+      "id": "10cb429c-0be6-49e6-be25-d346e6c59255",
+      "name": "Run proof of life",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        112
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "bbb54124-2479-4cb0-9dc9-6cec13f33ba5",
+      "name": "Write greeting",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        112
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "Write a two-sentence greeting to the Ready Delight Foods team in Nigerian Pidgin. Mention groundnuts. No hashtags."
+      }
+    },
+    {
+      "id": "30937b1b-91d1-4e19-bbcc-2e965fcfbb42",
+      "name": "Send to my Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        112
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "YOUR_GMAIL_ADDRESS",
+        "subject": "Ready Delight – proof of life",
+        "emailType": "text",
+        "message": "={{ $('Write greeting').item.json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "webhookId": "8a529cbd-98e4-47f1-8796-54152f5d8169"
+    },
+    {
+      "id": "47244db4-6164-455e-877a-2e9c8e2b3a6c",
+      "name": "OpenRouter model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        304,
+        336
+      ],
+      "parameters": {
+        "model": "deepseek/deepseek-chat",
+        "options": {
+          "temperature": 0.7,
+          "maxTokens": 200
+        }
+      }
+    },
+    {
+      "id": "71bbc352-aa81-4417-bb3a-07fee4ffacdb",
+      "name": "Send to my Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        112
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=✅ Proof of life\n\n{{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "webhookId": "3c4d1378-02fe-4bdb-96ba-63a62e52e9d9"
+    }
+  ],
+  "connections": {
+    "Run proof of life": {
+      "main": [
+        [
+          {
+            "node": "Write greeting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write greeting",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write greeting": {
+      "main": [
+        [
+          {
+            "node": "Send to my Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to my Telegram": {
+      "main": [
+        [
+          {
+            "node": "Send to my Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

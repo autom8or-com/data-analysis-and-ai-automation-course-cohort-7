@@ -27,6 +27,9 @@ Paths below are relative to `curriculum/phase-3-ai-automation/tools/slides/`.
   takeaway column, or `1160 × 440` full width.
 - The demo's flow slide and the exercise slide must match the **validated** workflows (node names,
   item counts, branches). Expected-result slides quote the spec values.
+- **Name each downloadable file where students use it** (rubric §7): the demo slide's first step is
+  "Import `wNN-day-demo-….json`", and the exercise slide's first step, or its lede on a full-width
+  slide, is "Import `wNN-day-exercise-….json`". Never name a solution file. `qa.py` enforces both.
 - `build.py` finds the file automatically from its name and the week folder.
 
 ## Build and gate (loop, max 3 attempts)

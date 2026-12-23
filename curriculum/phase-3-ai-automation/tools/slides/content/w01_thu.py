@@ -352,7 +352,8 @@ SLIDES = [
     {"sec": "demo", "kind": "figure", "kicker": "Demo · morning stock report", "title": f"{N} rows in, one email out — Aggregate is the step that makes it one",
      "lede": "n8n runs every node once per item. Without Aggregate, Gmail would send one email per product.",
      "figure": item_flow(),
-     "aside": aside(steps=["Schedule fires at 08:00 Lagos time.",
+     "aside": aside(steps=["Import `w01-thu-demo-morning-stock-report.json`; attach Sheets + Gmail, pick your workbook.",
+                           "Schedule fires at 08:00 Lagos time.",
                            f"Sheets returns **{N} items** — one per product row.",
                            "Edit Fields builds one `line` per item.",
                            "Aggregate collects the lines into **1 item**.",
@@ -370,7 +371,7 @@ SLIDES = [
                                                   ["Timezone setting", "`Africa/Lagos`"]]))},
 
     {"sec": "ex", "kind": "figure", "kicker": "Exercise · low-stock report", "title": "Same workflow, two runs: the counts tell you which branch fires",
-     "lede": "Follow the green chips for today's data and the indigo chips for a day when nothing is low. The yellow note is the setting most people miss.",
+     "lede": "Import `w01-thu-exercise-low-stock-report-starter.json`, then build the filter and both branches. Green chips are today's data, indigo a day when nothing is low; the yellow note is the setting most people miss.",
      "figure": exercise_flow(), "cols": "1fr",
      "source": "Workflow: W01 Thu · Solution · Email low-stock report · both runs tested on n8n with pinned rows, 16 Nov 2026"},
 
