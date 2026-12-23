@@ -1,0 +1,35 @@
+name: Telegram — test delivery
+
+# Run from the Actions tab (Run workflow) to prove the bot can reach both chats with
+# the current secrets. Unlike the pipeline sends, this run FAILS if a message is not
+# delivered, and the step log shows Telegram's own reason (chat not found, bot not a
+# member, topic id wrong, …).
+
+on:
+  workflow_dispatch:
+
+# Sends only through the bot token; the GITHUB_TOKEN just needs to read the repo.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_STRICT: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Reviewer group, content-pipeline topic
+        shell: bash
+        run: |
+          bash .github/scripts/telegram-send.sh "${{ secrets.TELEGRAM_REVIEWER_CHAT_ID }}" "${{ secrets.CONTENT_PIPELINE_TOPIC_ID }}" "HTML" \
+            "&#9989; <b>Telegram test</b> &#8212; content-pipeline topic reached (run ${GITHUB_RUN_ID})"
+
+      - name: Facilitators group
+        if: always()
+        shell: bash
+        run: |
+          bash .github/scripts/telegram-send.sh "${{ secrets.TELEGRAM_GROUP_CHAT_ID }}" "" "HTML" \
+            "&#9989; <b>Telegram test</b> &#8212; facilitators group reached (run ${GITHUB_RUN_ID})"

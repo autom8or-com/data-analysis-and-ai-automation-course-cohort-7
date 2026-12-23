@@ -1,0 +1,14 @@
+# Docker build context = repo root (used by curriculum/phase-3-ai-automation/app/Dockerfile).
+# Keep secrets, git history, datasets and instructor-only material out of the image.
+.git
+.github
+.env
+.env.*
+.claude
+.pipeline-cache
+datasets
+**/solutions
+**/__pycache__
+**/*.pyc
+**/.DS_Store
+**/.gitkeep

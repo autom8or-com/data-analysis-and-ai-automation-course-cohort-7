@@ -1,0 +1,14 @@
+# Phase 3 presentation app (curriculum/phase-3-ai-automation/app/streamlit_app.py) — actuarial-naija tokens.
+[browser]
+gatherUsageStats = false
+
+[client]
+# Public site: hide Streamlit's developer menu and "Deploy" button.
+toolbarMode = "viewer"
+
+[theme]
+base = "light"
+primaryColor = "#2e3a67"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3f4f9"
+textColor = "#222222"

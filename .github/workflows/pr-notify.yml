@@ -1,4 +1,16 @@
-name: PR Notify — Phase 2a Content
+name: PR Notify — Content Pipelines
+
+# Telegram notifications for content PRs after they exist. All three pipelines:
+#   content/week-*      → Phase 2a Python
+#   content/sql-week-*  → Phase 2b SQL
+#   content/n8n-week-*  → Phase 3 AI Automation
+#
+# Until Dec 2026 this file listened only on content/week-*, so SQL merges sent no
+# "Content Published" message to anyone. The PR-ready message itself is sent by each
+# pipeline's *-content-publish.yml; rejection and rework messages by pr-commands.yml.
+#
+# Every send goes through .github/scripts/telegram-send.sh, which reads Telegram's reply
+# and leaves a warning on the run when a message is not delivered (curl alone never did).
 
 on:
   pull_request:
@@ -8,15 +20,91 @@ on:
 jobs:
   notify:
     runs-on: ubuntu-latest
-    if: startsWith(github.event.pull_request.head.ref, 'content/week-')
+    if: >-
+      startsWith(github.event.pull_request.head.ref, 'content/week-') ||
+      startsWith(github.event.pull_request.head.ref, 'content/sql-week-') ||
+      startsWith(github.event.pull_request.head.ref, 'content/n8n-week-')
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      MERGED: ${{ github.event.action == 'closed' && github.event.pull_request.merged == true }}
 
     steps:
-      # ── PR Updated (push to existing PR branch) ──────────────
-      # PR creation notification is handled by /python-week-publish skill Step P8
-      # (richer message with topic, programme week, Drive confirmation).
-      # This step handles only subsequent pushes to the branch (e.g. after /rework).
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.action == 'closed' && github.event.pull_request.merged == true && 'main' || github.event.pull_request.head.sha }}
+
+      # ── Which pipeline, which week, which links ──────────────────
+      - name: Compute context
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          OFFSET_2A: ${{ vars.PHASE_2A_WEEK_OFFSET }}
+          OFFSET_2B: ${{ vars.PHASE_2B_WEEK_OFFSET }}
+          OFFSET_3: ${{ vars.PHASE_3_WEEK_OFFSET }}
+          GDRIVE_2A: ${{ vars.GDRIVE_PHASE2A_FOLDER_ID }}
+        shell: bash
+        run: |
+          BRANCH="$PR_BRANCH"
+          case "$BRANCH" in
+            content/n8n-week-*) PHASE=3;  LABEL="Phase 3 AI Automation"; ROOT="curriculum/phase-3-ai-automation"; OFFSET="${OFFSET_3:-28}" ;;
+            content/sql-week-*) PHASE=2b; LABEL="Phase 2b SQL";          ROOT="curriculum/phase-2b-sql";          OFFSET="${OFFSET_2B:-16}" ;;
+            *)                  PHASE=2a; LABEL="Phase 2a Python";       ROOT="curriculum/phase-2a-python";       OFFSET="${OFFSET_2A:-8}" ;;
+          esac
+          WEEK=$(echo "$BRANCH" | sed -E 's/.*week-0*([0-9]+).*/\1/')
+          WEEK_PADDED=$(printf "%02d" "$WEEK")
+          SLUG=$(ls -d ${ROOT}/weeks-01-08-teaching/week-${WEEK_PADDED}-* 2>/dev/null | head -1 | xargs basename 2>/dev/null)
+          BASE_PATH="${ROOT}/weeks-01-08-teaching/${SLUG}"
+
+          # "## WEEK 2 — Collections & Control Flow", "## Week 3 — JOINs", "# Week 1: Credentials…"
+          CURRICULUM="${BASE_PATH}/teaching-curriculum.md"
+          if [ -n "$SLUG" ] && [ -f "$CURRICULUM" ]; then
+            TOPIC=$(head -1 "$CURRICULUM" | sed -E 's/^#+ +[Ww][Ee][Ee][Kk] [0-9]+ *(—|:|-) *//; s/^#+ +//')
+          else
+            TOPIC=$(echo "$PR_TITLE" | sed -E 's/^.* — Week [0-9]+: //')
+          fi
+          TOPIC_HTML=$(printf '%s' "$TOPIC" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
+          PROGRAMME_WEEK=$((WEEK + OFFSET))
+
+          REPO="${GITHUB_REPOSITORY}"
+          REF=$([ "$MERGED" = "true" ] && echo main || echo "$BRANCH")
+          WED_URL="https://github.com/${REPO}/blob/${REF}/${BASE_PATH}/01-wednesday/lesson-plan.md"
+          THU_URL="https://github.com/${REPO}/blob/${REF}/${BASE_PATH}/02-thursday/lesson-plan.md"
+
+          # Lecture materials differ by phase: notebooks (2a/2b) or workflows + slides (3)
+          if [ "$PHASE" = "3" ]; then
+            MAT_TITLE="Workflows and slides"
+            MAT1_NAME="Wednesday workflows"; MAT1_URL="https://github.com/${REPO}/tree/${REF}/${BASE_PATH}/01-wednesday/lecture-materials/workflows"
+            MAT2_NAME="Thursday workflows";  MAT2_URL="https://github.com/${REPO}/tree/${REF}/${BASE_PATH}/02-thursday/lecture-materials/workflows"
+          else
+            MAT_TITLE="Demo Notebooks (open in Colab)"
+            MAT1_NAME="Wednesday Demo"; MAT1_URL="https://colab.research.google.com/github/${REPO}/blob/${REF}/${BASE_PATH}/01-wednesday/lecture-materials/week-${WEEK_PADDED}-wed-demo.ipynb"
+            MAT2_NAME="Thursday Demo";  MAT2_URL="https://colab.research.google.com/github/${REPO}/blob/${REF}/${BASE_PATH}/02-thursday/lecture-materials/week-${WEEK_PADDED}-thu-demo.ipynb"
+          fi
+
+          # Solutions: the URL the publisher committed; never a guessed link for 2b/3
+          DRIVE_URL=""
+          [ -s "${BASE_PATH}/.drive-solutions-url" ] && DRIVE_URL=$(tr -d '[:space:]' < "${BASE_PATH}/.drive-solutions-url")
+          if [ -z "$DRIVE_URL" ] && [ "$PHASE" = "2a" ] && [ -n "$GDRIVE_2A" ]; then
+            DRIVE_URL="https://drive.google.com/drive/folders/${GDRIVE_2A}"
+          fi
+          if [ -n "$DRIVE_URL" ]; then
+            DRIVE_LINE=$(printf '&#128194; <b>Solutions:</b> <a href="%s">Google Drive</a> &#8594; Week %s &#8212; %s' "$DRIVE_URL" "$WEEK" "$TOPIC_HTML")
+          else
+            DRIVE_LINE='&#128194; <b>Solutions:</b> &#9888; solutions link unavailable &#8212; check Google Drive'
+          fi
+
+          {
+            echo "PHASE=$PHASE"; echo "LABEL=$LABEL"; echo "WEEK=$WEEK"; echo "WEEK_PADDED=$WEEK_PADDED"
+            echo "SLUG=$SLUG"; echo "TOPIC=$TOPIC"; echo "TOPIC_HTML=$TOPIC_HTML"; echo "PROGRAMME_WEEK=$PROGRAMME_WEEK"
+            echo "WED_URL=$WED_URL"; echo "THU_URL=$THU_URL"; echo "MAT_TITLE=$MAT_TITLE"
+            echo "MAT1_NAME=$MAT1_NAME"; echo "MAT1_URL=$MAT1_URL"; echo "MAT2_NAME=$MAT2_NAME"; echo "MAT2_URL=$MAT2_URL"
+            echo "DRIVE_LINE=$DRIVE_LINE"
+          } >> "$GITHUB_ENV"
+          echo "${LABEL} · Week ${WEEK} (programme ${PROGRAMME_WEEK}) · ${TOPIC} · folder ${SLUG:-not found}"
+
+      # ── PR Updated (push to an existing PR branch, e.g. after rework) ──
       - name: PR Updated
-        if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
+        if: github.event.action == 'synchronize'
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -24,132 +112,55 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
         shell: bash
         run: |
-          MSG=$'🔄 **PR Updated — Phase 2a Python**\n\n**PR:** #'"${PR_NUMBER}"$'\n**Title:** '"${PR_TITLE}"$'\n**Branch:** `'"${PR_BRANCH}"$'`\n\n🔗 '"${PR_URL}"
-          curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
-            -d "chat_id=${{ secrets.TELEGRAM_REVIEWER_CHAT_ID }}" \
-            -d "message_thread_id=${{ secrets.CONTENT_PIPELINE_TOPIC_ID }}" \
-            -d "parse_mode=Markdown" \
-            --data-urlencode "text=$MSG" \
-            || echo "⚠ Telegram (PR updated) notification failed (non-blocking)"
+          TITLE_HTML=$(printf '%s' "$PR_TITLE" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
+          MSG=$(printf '&#128260; <b>PR Updated &#8212; %s</b>\n\n<b>PR:</b> #%s\n<b>Title:</b> %s\n<b>Branch:</b> <code>%s</code>\n\n%s' \
+            "$LABEL" "$PR_NUMBER" "$TITLE_HTML" "$PR_BRANCH" "$PR_URL")
+          bash .github/scripts/telegram-send.sh "${{ secrets.TELEGRAM_REVIEWER_CHAT_ID }}" "${{ secrets.CONTENT_PIPELINE_TOPIC_ID }}" "HTML" "$MSG"
 
-      # ── PR Merged: Checkout ───────────────────────────────────
-      - name: Checkout repo
-        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true
-        uses: actions/checkout@v4
-        with:
-          ref: main
-
-      # ── PR Merged: Compute context for all downstream steps ──
-      - name: Compute merge context
-        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true
-        env:
-          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-        shell: bash
-        run: |
-          BRANCH="$PR_BRANCH"
-          WEEK=$(echo "$BRANCH" | sed -E 's/.*week-0*([0-9]+).*/\1/')
-          WEEK_PADDED=$(printf "%02d" "$WEEK")
-          SLUG=$(ls -d curriculum/phase-2a-python/weeks-01-08-teaching/week-${WEEK_PADDED}-* 2>/dev/null | head -1 | xargs basename 2>/dev/null)
-
-          CURRICULUM="curriculum/phase-2a-python/weeks-01-08-teaching/${SLUG}/teaching-curriculum.md"
-          if [ -f "$CURRICULUM" ]; then
-            TOPIC=$(head -1 "$CURRICULUM" | sed -E 's/^#+ Week [0-9]+ — //' | sed -E 's/^#+ //')
-          else
-            TOPIC=$(echo "$PR_TITLE" | sed -E 's/^Phase 2a Python — Week [0-9]+: //')
-          fi
-
-          OFFSET="${{ vars.PHASE_2A_WEEK_OFFSET }}"
-          OFFSET="${OFFSET:-8}"
-          PROGRAMME_WEEK=$((WEEK + OFFSET))
-
-          REPO="autom8or-com/data-analysis-and-ai-automation-course-cohort-7"
-          BASE_PATH="curriculum/phase-2a-python/weeks-01-08-teaching/${SLUG}"
-          WED_URL="https://github.com/${REPO}/blob/main/${BASE_PATH}/01-wednesday/lesson-plan.md"
-          THU_URL="https://github.com/${REPO}/blob/main/${BASE_PATH}/02-thursday/lesson-plan.md"
-
-          WED_NB_PATH="${BASE_PATH}/01-wednesday/lecture-materials/week-${WEEK_PADDED}-wed-demo.ipynb"
-          THU_NB_PATH="${BASE_PATH}/02-thursday/lecture-materials/week-${WEEK_PADDED}-thu-demo.ipynb"
-          WED_COLAB="https://colab.research.google.com/github/${REPO}/blob/main/${WED_NB_PATH}"
-          THU_COLAB="https://colab.research.google.com/github/${REPO}/blob/main/${THU_NB_PATH}"
-
-          DRIVE_URL="https://drive.google.com/drive/folders/${{ vars.GDRIVE_PHASE2A_FOLDER_ID }}"
-
-          {
-            echo "WEEK=$WEEK"
-            echo "WEEK_PADDED=$WEEK_PADDED"
-            echo "SLUG=$SLUG"
-            echo "TOPIC=$TOPIC"
-            echo "PROGRAMME_WEEK=$PROGRAMME_WEEK"
-            echo "WED_URL=$WED_URL"
-            echo "THU_URL=$THU_URL"
-            echo "WED_COLAB=$WED_COLAB"
-            echo "THU_COLAB=$THU_COLAB"
-            echo "DRIVE_URL=$DRIVE_URL"
-          } >> "$GITHUB_ENV"
-
-      # ── PR Merged → Notify Facilitators ──────────────────────
+      # ── PR Merged → Notify Facilitators ──────────────────────────
       - name: PR Merged → Notify Facilitators
-        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true
+        if: env.MERGED == 'true'
         shell: bash
         run: |
-          MSG=$(printf '&#127881; <b>Phase 2a Python &#8212; Content Published!</b>\n\n<b>Week %s &#8212; %s</b> (Programme Week %s)\n\n&#128218; <b>Lesson Plans:</b>\n&#8226; <a href="%s">Wednesday</a>\n&#8226; <a href="%s">Thursday</a>\n\n&#128211; <b>Demo Notebooks (open in Colab):</b>\n&#8226; <a href="%s">Wednesday Demo</a>\n&#8226; <a href="%s">Thursday Demo</a>\n\n&#128194; <b>Solutions:</b> <a href="%s">Google Drive</a> &#8594; Week %s &#8212; %s\n\n&#9989; Content is now live for students on GitHub.' \
-            "$WEEK" "$TOPIC" "$PROGRAMME_WEEK" \
-            "$WED_URL" "$THU_URL" \
-            "$WED_COLAB" "$THU_COLAB" \
-            "$DRIVE_URL" "$WEEK" "$TOPIC")
-          curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
-            -d "chat_id=${{ secrets.TELEGRAM_GROUP_CHAT_ID }}" \
-            -d "parse_mode=HTML" \
-            --data-urlencode "text=${MSG}" \
-            || echo "⚠ Telegram (facilitators) notification failed (non-blocking)"
+          MSG=$(printf '&#127881; <b>%s &#8212; Content Published!</b>\n\n<b>Week %s &#8212; %s</b> (Programme Week %s)\n\n&#128218; <b>Lesson Plans:</b>\n&#8226; <a href="%s">Wednesday</a>\n&#8226; <a href="%s">Thursday</a>\n\n&#128211; <b>%s:</b>\n&#8226; <a href="%s">%s</a>\n&#8226; <a href="%s">%s</a>\n\n%s\n\n&#9989; Content is now live for students on GitHub.' \
+            "$LABEL" "$WEEK" "$TOPIC_HTML" "$PROGRAMME_WEEK" "$WED_URL" "$THU_URL" \
+            "$MAT_TITLE" "$MAT1_URL" "$MAT1_NAME" "$MAT2_URL" "$MAT2_NAME" "$DRIVE_LINE")
+          bash .github/scripts/telegram-send.sh "${{ secrets.TELEGRAM_GROUP_CHAT_ID }}" "" "HTML" "$MSG"
 
-      # ── PR Merged → Notify PA Group (Content Pipeline) ───────
+      # ── PR Merged → Notify PA Group (Content Pipeline topic) ─────
       - name: PR Merged → Notify PA Group
-        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true
+        if: env.MERGED == 'true'
         env:
           MERGED_BY: ${{ github.event.pull_request.merged_by.login }}
         shell: bash
         run: |
-          MSG=$(printf '&#127881; <b>Phase 2a Python &#8212; Content Published!</b>\n\n<b>Week %s &#8212; %s</b> (Programme Week %s)\n<i>Merged by:</i> @%s\n\n&#128218; <b>Lesson Plans:</b>\n&#8226; <a href="%s">Wednesday</a>\n&#8226; <a href="%s">Thursday</a>\n\n&#128211; <b>Demo Notebooks (open in Colab):</b>\n&#8226; <a href="%s">Wednesday Demo</a>\n&#8226; <a href="%s">Thursday Demo</a>\n\n&#128194; <b>Solutions:</b> <a href="%s">Google Drive</a> &#8594; Week %s &#8212; %s\n\n&#9989; Content is live. Students can access it now.' \
-            "$WEEK" "$TOPIC" "$PROGRAMME_WEEK" \
-            "$MERGED_BY" \
-            "$WED_URL" "$THU_URL" \
-            "$WED_COLAB" "$THU_COLAB" \
-            "$DRIVE_URL" "$WEEK" "$TOPIC")
-          curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
-            -d "chat_id=${{ secrets.TELEGRAM_REVIEWER_CHAT_ID }}" \
-            -d "message_thread_id=${{ secrets.CONTENT_PIPELINE_TOPIC_ID }}" \
-            -d "parse_mode=HTML" \
-            --data-urlencode "text=${MSG}" \
-            || echo "⚠ Telegram (PA group) notification failed (non-blocking)"
+          MSG=$(printf '&#127881; <b>%s &#8212; Content Published!</b>\n\n<b>Week %s &#8212; %s</b> (Programme Week %s)\n<i>Merged by:</i> @%s\n\n&#128218; <b>Lesson Plans:</b>\n&#8226; <a href="%s">Wednesday</a>\n&#8226; <a href="%s">Thursday</a>\n\n&#128211; <b>%s:</b>\n&#8226; <a href="%s">%s</a>\n&#8226; <a href="%s">%s</a>\n\n%s\n\n&#9989; Content is live. Students can access it now.' \
+            "$LABEL" "$WEEK" "$TOPIC_HTML" "$PROGRAMME_WEEK" "$MERGED_BY" "$WED_URL" "$THU_URL" \
+            "$MAT_TITLE" "$MAT1_URL" "$MAT1_NAME" "$MAT2_URL" "$MAT2_NAME" "$DRIVE_LINE")
+          bash .github/scripts/telegram-send.sh "${{ secrets.TELEGRAM_REVIEWER_CHAT_ID }}" "${{ secrets.CONTENT_PIPELINE_TOPIC_ID }}" "HTML" "$MSG"
 
-      # ── PR Merged → Update NocoDB ─────────────────────────────
+      # ── PR Merged → Update NocoDB (Phase 2a only; 2b and 3 never used it) ──
       - name: PR Merged → Update NocoDB
-        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true
+        if: env.MERGED == 'true' && env.PHASE == '2a'
         shell: bash
         env:
           NOCODB_TOKEN: ${{ secrets.NOCODB_API_TOKEN }}
         run: |
           TABLE_ID="${{ secrets.NOCODB_WEEKLY_TABLE_ID }}"
 
-          # Build notebook filename lists from lecture-materials
           WED_NB_LIST=$(ls curriculum/phase-2a-python/weeks-01-08-teaching/week-${WEEK_PADDED}-*/01-wednesday/lecture-materials/*.ipynb 2>/dev/null \
             | xargs -n1 basename 2>/dev/null | jq -R -s 'split("\n")[:-1]' || echo '[]')
           THU_NB_LIST=$(ls curriculum/phase-2a-python/weeks-01-08-teaching/week-${WEEK_PADDED}-*/02-thursday/lecture-materials/*.ipynb 2>/dev/null \
             | xargs -n1 basename 2>/dev/null | jq -R -s 'split("\n")[:-1]' || echo '[]')
 
-          # Raw lesson plan URLs (for NocoDB — distinct from GitHub blob URLs in notifications)
-          REPO="autom8or-com/data-analysis-and-ai-automation-course-cohort-7"
+          REPO="${GITHUB_REPOSITORY}"
           RAW_WED="https://raw.githubusercontent.com/${REPO}/main/curriculum/phase-2a-python/weeks-01-08-teaching/${SLUG}/01-wednesday/lesson-plan.md"
           RAW_THU="https://raw.githubusercontent.com/${REPO}/main/curriculum/phase-2a-python/weeks-01-08-teaching/${SLUG}/02-thursday/lesson-plan.md"
 
-          # Check for existing record
           EXISTING=$(curl -s "https://nocodb.aiautom8or.com/api/v2/tables/${TABLE_ID}/records?where=(week_number,eq,${PROGRAMME_WEEK})" \
             -H "xc-token: $NOCODB_TOKEN")
           RECORD_ID=$(echo "$EXISTING" | jq -r '.list[0].Id // empty' 2>/dev/null)
 
-          # Build payload using jq — avoids bash quoting/newline issues
           PAYLOAD=$(jq -n \
             --argjson week "$PROGRAMME_WEEK" \
             --arg topic "$TOPIC" \
@@ -196,9 +207,10 @@ jobs:
             echo "✅ NocoDB record updated — Programme Week ${PROGRAMME_WEEK}: ${TOPIC}"
           fi
 
-      # ── PR Closed (not merged) — Delete branch + notify ──────
+      # ── PR Closed (not merged) — Delete branch ───────────────────
+      # The rejection message (with reason and actor) comes from pr-commands.yml.
       - name: PR Closed (not merged) — Delete branch
-        if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == false
+        if: github.event.action == 'closed' && github.event.pull_request.merged == false
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.CONTENT_PIPELINE_PAT }}
@@ -207,7 +219,3 @@ jobs:
           git push origin --delete "$BRANCH" \
             && echo "Branch ${BRANCH} deleted" \
             || echo "Branch ${BRANCH} already deleted or protected"
-
-      # ── PR Closed (not merged) — notification handled by pr-commands.yml /reject
-      # which sends a richer message including the rejection reason and actor.
-      # No duplicate Telegram here.

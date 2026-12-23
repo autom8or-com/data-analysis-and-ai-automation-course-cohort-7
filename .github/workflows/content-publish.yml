@@ -85,6 +85,8 @@ jobs:
           PR_NUMBER=$(gh pr list --head "$BRANCH" --json number --jq '.[0].number')
           PR_URL="https://github.com/${GITHUB_REPOSITORY}/pull/${PR_NUMBER}"
           echo "✅ PR created: ${PR_URL}"
+          # Telegram HTML: a bare & or < in a topic name makes Telegram reject the whole message
+          TOPIC=$(printf '%s' "$TOPIC" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
 
           # Content links — lesson plans on the branch (visible before merge)
           REPO="autom8or-com/data-analysis-and-ai-automation-course-cohort-7"
@@ -109,10 +111,5 @@ jobs:
             "$WED_LESSON_URL" "$THU_LESSON_URL" \
             "$WED_COLAB" "$THU_COLAB" \
             "$DRIVE_URL" "$WEEK" "$TOPIC")
-          curl -s -X POST \
-            "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
-            -d "chat_id=${{ secrets.TELEGRAM_REVIEWER_CHAT_ID }}" \
-            -d "message_thread_id=${{ secrets.CONTENT_PIPELINE_TOPIC_ID }}" \
-            -d "parse_mode=HTML" \
-            --data-urlencode "text=${MSG}" \
-            || echo "⚠ Telegram notification failed (non-blocking)"
+          TELEGRAM_BOT_TOKEN="${{ secrets.TELEGRAM_BOT_TOKEN }}" \
+            bash .github/scripts/telegram-send.sh "${{ secrets.TELEGRAM_REVIEWER_CHAT_ID }}" "${{ secrets.CONTENT_PIPELINE_TOPIC_ID }}" "HTML" "$MSG"

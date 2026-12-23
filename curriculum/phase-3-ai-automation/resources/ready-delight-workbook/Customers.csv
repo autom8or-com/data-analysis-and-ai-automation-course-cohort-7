@@ -1,0 +1,21 @@
+customer_id,name,phone,email,telegram_chat_id,customer_type,lagos_zone,source,created_at
+CUS-001,Okafor Wholesale Ltd,+2348035000000,adaeze.okafor@example.com,,wholesaler,Ikeja,Instagram,2026-08-01
+CUS-002,Adewale Stores,+2348035000037,babatunde.adewale@example.com,,shop,Yaba,Referral,2026-08-04
+CUS-003,Chinedu Nwosu,+2348035000074,chinedu.nwosu@example.com,,individual,Surulere,WhatsApp,2026-08-07
+CUS-004,Bello Wholesale Ltd,+2348035000111,damilola.bello@example.com,,wholesaler,Lekki,Walk-in,2026-08-10
+CUS-005,Emeka Eze,+2348035000148,emeka.eze@example.com,,individual,Ajah,Instagram,2026-08-13
+CUS-006,Folake Ogunleye,+2348035000185,folake.ogunleye@example.com,,individual,Ikorodu,Referral,2026-08-16
+CUS-007,Ibrahim Wholesale Ltd,+2348035000222,gbenga.ibrahim@example.com,,wholesaler,Victoria Island,Instagram,2026-08-19
+CUS-008,Halima Afolabi,+2348035000259,halima.afolabi@example.com,,individual,Festac,Referral,2026-08-22
+CUS-009,Chukwu Stores,+2348035000296,ifeoma.chukwu@example.com,,shop,Gbagada,WhatsApp,2026-08-25
+CUS-010,Jide Lawal,+2348035000333,jide.lawal@example.com,,individual,Maryland,Walk-in,2026-08-28
+CUS-011,Kemi Balogun,+2348035000370,kemi.balogun@example.com,,individual,Ikeja,Instagram,2026-08-31
+CUS-012,Lanre Okeke,+2348035000407,lanre.okeke@example.com,,individual,Yaba,Referral,2026-09-03
+CUS-013,Yusuf Stores,+2348035000444,musa.yusuf@example.com,,shop,Surulere,Instagram,2026-09-06
+CUS-014,Ngozi Adeyemi,+2348035000481,ngozi.adeyemi@example.com,,individual,Lekki,Referral,2026-09-09
+CUS-015,Obi Stores,+2348035000518,olumide.obi@example.com,,shop,Ajah,WhatsApp,2026-09-12
+CUS-016,Patience Salami,+2348035000555,patience.salami@example.com,,individual,Ikorodu,Walk-in,2026-09-15
+CUS-017,Rasheed Onyeka,+2348035000592,rasheed.onyeka@example.com,,individual,Victoria Island,Instagram,2026-09-18
+CUS-018,Martins Stores,+2348035000629,sade.martins@example.com,,shop,Festac,Referral,2026-09-21
+CUS-019,Tobi Ajayi,+2348035000666,tobi.ajayi@example.com,,individual,Gbagada,Instagram,2026-09-24
+CUS-020,Uche Danjuma,+2348035000703,uche.danjuma@example.com,,individual,Maryland,Referral,2026-09-27

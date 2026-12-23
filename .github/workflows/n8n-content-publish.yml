@@ -1,0 +1,122 @@
+name: Content Publish — Phase 3 AI Automation
+
+# Triggered when the n8n content pipeline pushes a content/n8n-week-* branch.
+# Creates the GitHub PR and sends the reviewer Telegram notification — the same
+# job, so the pipeline never creates the PR itself (doing so would make this
+# workflow skip the Telegram message).
+#
+# Phase 3 twin of content-publish.yml (Python) and sql-content-publish.yml (SQL).
+# It listens ONLY on content/n8n-week-* so the three pipelines never cross-fire.
+#
+#   Initial push (no PR yet) → creates PR + sends "PR Ready" Telegram
+#   Re-push (rework)         → PR exists → skips both
+#
+# Publish-ordering contract (same as SQL): the publisher uploads solutions to
+# Google Drive and commits {WEEK_PATH}/.drive-solutions-url BEFORE pushing. If it
+# is missing we send an explicit "link unavailable" warning, never a fallback link.
+#
+# The decks are re-checked on the PR by phase3-slides-qa.yml.
+
+on:
+  push:
+    branches: ['content/n8n-week-*']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.CONTENT_PIPELINE_PAT }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.CONTENT_PIPELINE_PAT }}
+
+      - name: Create PR and notify reviewer
+        shell: bash
+        run: |
+          BRANCH="${GITHUB_REF_NAME}"
+
+          # content/n8n-week-02-workflow-essentials-and-ai-content → 2
+          WEEK=$(echo "$BRANCH" | sed -E 's/content\/n8n-week-0*([0-9]+).*/\1/')
+          SLUG=$(echo "$BRANCH" | sed -E 's/^content\/n8n-//')
+          WEEK_PATH="curriculum/phase-3-ai-automation/weeks-01-08-teaching/${SLUG}"
+          if [ ! -d "$WEEK_PATH" ]; then
+            echo "⚠ No week folder ${WEEK_PATH} on branch ${BRANCH} — skipping"
+            exit 0
+          fi
+
+          # Topic from the per-week curriculum extract: "# Week 2: Workflow Essentials + AI Content"
+          CURRICULUM="${WEEK_PATH}/teaching-curriculum.md"
+          if [ -f "$CURRICULUM" ]; then
+            TOPIC=$(head -1 "$CURRICULUM" | sed -E 's/^# Week [0-9]+: //')
+          else
+            TOPIC=$(echo "$SLUG" | sed -E 's/^week-[0-9]+-//' | tr '-' ' ')
+          fi
+
+          # Programme-level week, continuing the existing chain: 2a offset 8, 2b offset 16,
+          # so Phase 3 = 16 + 8 (2b) + 4 (2c) = 28
+          OFFSET="${{ vars.PHASE_3_WEEK_OFFSET }}"
+          OFFSET="${OFFSET:-28}"
+          PROGRAMME_WEEK=$((WEEK + OFFSET))
+
+          REVIEW_NOTE=""
+          if [ -f "${WEEK_PATH}/NEEDS_HUMAN_REVIEW.md" ]; then
+            REVIEW_NOTE="⚠️ Some items were flagged for human review — see NEEDS_HUMAN_REVIEW.md"
+          fi
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --json number --jq '.[0].number // empty' 2>/dev/null)
+          if [ -n "$EXISTING_PR" ]; then
+            echo "PR #${EXISTING_PR} already exists for ${BRANCH} — skipping creation and Telegram"
+            exit 0
+          fi
+
+          # What was generated (counted, not assumed)
+          N_DEMO=$(ls "$WEEK_PATH"/*/lecture-materials/workflows/*.json 2>/dev/null | wc -l | tr -d ' ')
+          N_EX=$(ls "$WEEK_PATH"/*/exercises/*.json 2>/dev/null | wc -l | tr -d ' ')
+          N_DECK=$(ls "$WEEK_PATH"/*/slides/deck.html 2>/dev/null | wc -l | tr -d ' ')
+
+          PR_BODY=$(printf \
+            '## Phase 3 AI Automation — Week %s: %s\n**Programme Week:** %s\n\n### Generated content\n- ✅ %s demo workflow(s) — built and tested on the personal n8n with pinned reference data\n- ✅ %s exercise starter(s)\n- ✅ %s slide deck(s) — presented from the Phase 3 Streamlit app\n- ✅ Lesson plans for Wednesday and Thursday\n- 📂 Solutions and validation specs on Google Drive (gitignored)\n\n%s\n\n### Checks on this PR\n**Phase 3 — Slides & Workflow QA** re-runs the secret scan, the byte-identical deck rebuild, the Playwright slide checks and the app smoke test. Slide screenshots are in that run'"'"'s **phase3-qa** artifact.\n\n### Review\nComment with one of the review commands on its own first line: approve to merge and publish, rework with your feedback, or reject with a reason.' \
+            "$WEEK" "$TOPIC" "$PROGRAMME_WEEK" "$N_DEMO" "$N_EX" "$N_DECK" "$REVIEW_NOTE")
+
+          gh pr create \
+            --title "Phase 3 AI Automation — Week ${WEEK}: ${TOPIC}" \
+            --body "$PR_BODY" \
+            --base main \
+            --head "$BRANCH"
+
+          PR_NUMBER=$(gh pr list --head "$BRANCH" --json number --jq '.[0].number')
+          PR_URL="https://github.com/${GITHUB_REPOSITORY}/pull/${PR_NUMBER}"
+          echo "✅ PR created: ${PR_URL}"
+          # Telegram HTML: a bare & or < in a topic name makes Telegram reject the whole message
+          TOPIC=$(printf '%s' "$TOPIC" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
+
+          REPO="${GITHUB_REPOSITORY}"
+          WED_LESSON_URL="https://github.com/${REPO}/blob/${BRANCH}/${WEEK_PATH}/01-wednesday/lesson-plan.md"
+          THU_LESSON_URL="https://github.com/${REPO}/blob/${BRANCH}/${WEEK_PATH}/02-thursday/lesson-plan.md"
+          CHECKS_URL="${PR_URL}/checks"
+
+          DRIVE_URL_FILE="${WEEK_PATH}/.drive-solutions-url"
+          DRIVE_URL=""
+          if [ -s "$DRIVE_URL_FILE" ]; then
+            DRIVE_URL=$(tr -d '[:space:]' < "$DRIVE_URL_FILE")
+          fi
+          if [ -n "$DRIVE_URL" ]; then
+            DRIVE_LINE=$(printf '&#128194; <b>Solutions:</b> <a href="%s">Google Drive</a> &#8594; Week %s &#8212; %s' "$DRIVE_URL" "$WEEK" "$TOPIC")
+          else
+            echo "::warning title=Missing solutions link::${DRIVE_URL_FILE} not found or empty — sending an explicit notice instead of a fallback link."
+            DRIVE_LINE='&#128194; <b>Solutions:</b> &#9888; solutions link unavailable &#8212; check Google Drive'
+          fi
+
+          REVIEW_LINE=""
+          [ -n "$REVIEW_NOTE" ] && REVIEW_LINE=$(printf '\n&#9888;&#65039; %s' "$REVIEW_NOTE")
+
+          MSG=$(printf '&#128236; <b>Phase 3 AI Automation &#8212; Week %s (Programme Week %s) PR Ready</b>\n\n<b>Topic:</b> %s\n<b>Branch:</b> <code>%s</code>\n<b>PR:</b> %s%s\n\n&#128218; <b>Lesson plans (on branch):</b>\n&#8226; <a href="%s">Wednesday</a>\n&#8226; <a href="%s">Thursday</a>\n\n&#128444; <b>Slides:</b> screenshots in the <a href="%s">QA check</a> artifact\n\n%s\n\n<b>Review (comment on the PR, command on its own first line):</b> approve · rework [feedback] · reject [reason]' \
+            "$WEEK" "$PROGRAMME_WEEK" "$TOPIC" "$BRANCH" "$PR_URL" "$REVIEW_LINE" \
+            "$WED_LESSON_URL" "$THU_LESSON_URL" "$CHECKS_URL" "$DRIVE_LINE")
+          TELEGRAM_BOT_TOKEN="${{ secrets.TELEGRAM_BOT_TOKEN }}" \
+            bash .github/scripts/telegram-send.sh "${{ secrets.TELEGRAM_REVIEWER_CHAT_ID }}" "${{ secrets.CONTENT_PIPELINE_TOPIC_ID }}" "HTML" "$MSG"
