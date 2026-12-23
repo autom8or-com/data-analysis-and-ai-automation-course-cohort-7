@@ -149,9 +149,26 @@ def check_deck(page, name, deck_path, shots):
     if page.inner_text("#count") != f"2 / {len(ids)}":
         add("error", "-", "Next does not advance the deck")
 
+    # phone (328px is the frame the app gives a 360px screen): slides reflow to reading size; nothing may be cut off at the right edge
+    page.set_viewport_size({"width": 328, "height": 640})
+    page.wait_for_function("document.body.classList.contains('reading')")
+    page.click("#prev")
+    for n, sid in enumerate(ids, 1):
+        if n > 1:
+            page.click("#next")
+        over = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+        if over > 1:
+            add("error", f"{n:02d} {sid}", f"phone layout is {over}px wider than the screen")
+        small = page.evaluate("""(id) => [...document.getElementById(id).querySelectorAll('p, li, td, .tp, .tt')]
+          .filter(e => e.offsetParent && !e.closest('svg') && parseFloat(getComputedStyle(e).fontSize) < 13).length""", sid)
+        if small:
+            add("error", f"{n:02d} {sid}", f"phone layout has {small} text blocks under 13px")
+
     # measure each slide at 1:1 with the control bar hidden
     # resize first: the deck refits itself on resize, which would undo the 1:1 override
     page.set_viewport_size({"width": 1280, "height": 720})
+    page.wait_for_function("innerWidth === 1280 && !document.body.classList.contains('reading')")
+    page.wait_for_timeout(150)
     page.evaluate("""() => { document.body.classList.add('presenting');
       document.querySelector('.stage').style.transform = 'translate(-50%,-50%) scale(1)'; }""")
     allowed = allowed_naira()
@@ -205,10 +222,14 @@ def check_app(page, base):
     for marker in (":root{", "@font-face", "font-family:", "</style>", "<div class="):
         if marker in body:
             add("error", "home", f"raw markup printed on the page ({marker!r})")
-    icons = page.evaluate("""[...document.querySelectorAll('[data-testid="stIconMaterial"]')]
-        .map(e => getComputedStyle(e).fontFamily)""")
-    if icons and not all("Material" in f for f in icons):
-        add("error", "home", "Streamlit's icon font is overridden — icons render as words")
+
+    def check_icons(where):
+        icons = page.evaluate("""[...document.querySelectorAll('[data-testid="stIconMaterial"]')]
+            .map(e => getComputedStyle(e).fontFamily)""")
+        if icons and not all("Material" in f for f in icons):
+            add("error", where, "Streamlit's icon font is overridden — icons render as words")
+
+    check_icons("home")
     links = page.evaluate("[...document.querySelectorAll('.pa-week .go a')].map(a => a.getAttribute('href'))")
     for name, (week, day) in SESSIONS.items():
         deck = os.path.join(WEEKS, week, day, "slides", "deck.html")
@@ -225,6 +246,7 @@ def check_app(page, base):
         want = len(re.findall(r'<section class="slide', open(deck, encoding="utf-8").read()))
         if n != want:
             add("error", path, f"frame shows {n} slides, the built deck has {want}")
+        check_icons(path)
         frame.click("#next")
         if not frame.inner_text("#count").startswith("2 /"):
             add("error", path, "Next does not advance the deck inside the app frame")

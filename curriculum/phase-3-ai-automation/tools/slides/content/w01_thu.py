@@ -73,7 +73,7 @@ def er_diagram():
             c.text(x + 14, y + 50 + i * 17, f, 11, col, MONO, 700 if f[0] in "#→" else 400, layer="nodes")
         extra = len(COLUMNS[t]) - len(fields)
         if extra > 0:
-            c.text(x + 14, y + 50 + len(fields) * 17, f"+ {extra} more column{'s' if extra > 1 else ''}", 10.5, INK_400, MONO, layer="nodes")
+            c.text(x + 14, y + 50 + len(fields) * 17, f"+ {extra} more column{'s' if extra > 1 else ''}", 10.5, INK_500, MONO, layer="nodes")
     c.legend([("focal", "read today"), ("brand", "tab"), ("arrow-brand", "1 → N link by matching ID")])
     return c.render()
 
@@ -100,10 +100,12 @@ def stock_bullets():
         c.rect(x0, y + 10, sx(p["stock_on_hand"]) - x0, 12, AMBER if low else INDIGO, rx=3, layer="nodes")
         c.rect(sx(p["reorder_level"]) - 1.5, y + 2, 3, 28, INK, rx=1.5, layer="over")
         lab = f'{p["stock_on_hand"]} / {p["reorder_level"]}'
-        c.text(sx(max(p["stock_on_hand"], p["reorder_level"])) + 10, y + 21, lab, 11, "#7a4f12" if low else INK_600, MONO,
+        lx = sx(max(p["stock_on_hand"], p["reorder_level"])) + 10
+        c.rect(lx - 3, y + 8, len(lab) * 6.9 + 6, 16, "#eaecf0", rx=2, layer="over")  # keeps gridlines off the figure
+        c.text(lx, y + 21, lab, 11, "#7a4f12" if low else INK_600, MONO,
                700 if low else 400, layer="over")
     c.raw(f'<rect x="230" y="{top - 2}" width="{x1 - 226}" height="{rh * len(LOW) - 2}" rx="6" fill="none" stroke="{AMBER_600}" stroke-dasharray="5,4"/>')
-    c.legend([("warn", "below reorder level"), ("brand", "healthy"), ("step", "▮ = reorder level")], y=424)
+    c.legend([(f"fill-{AMBER}", "below reorder level"), (f"fill-{INDIGO}", "healthy"), (f"tick-{INK}", "reorder level")], y=424)
     c.h = 440
     return c.render()
 
@@ -260,7 +262,7 @@ def string_trap():
                 c.raw(f'<circle cx="{xs[key]}" cy="{y + 16}" r="7" fill="none" stroke="{INK_300}" stroke-width="1.4"/>')
         if miss:
             c.text(xs["txt"] + 18, y + 21, '"9" > "15" → missed', 10.5, "#9e2626", MONO, 700)
-    c.legend([("brand", "flagged as numbers"), ("warn", "flagged as text"), ("danger", "missed by text comparison")], y=424)
+    c.legend([(f"dot-{INDIGO}", "flagged as numbers"), (f"dot-{AMBER}", "flagged as text"), ("danger", "missed by text comparison")], y=424)
     c.h = 440
     return c.render()
 

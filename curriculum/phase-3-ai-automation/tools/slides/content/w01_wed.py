@@ -158,13 +158,15 @@ def oauth_sequence():
     c.rect(36, 136, 470, 196, "rgba(46,58,103,0.03)", "rgba(46,58,103,0.30)", rx=6)
     c.rect(36, 136, 44, 17, WHITE, "rgba(46,58,103,0.30)", rx=3)
     c.text(58, 148, "ALT", 9, INK_600, MONO, 700, "middle", "under", ls="0.12em")
-    c.text(88, 149, "[you are a test user on your own app]", 10, INK_600, MONO, layer="under")
+    c.rect(84, 140, 240, 12, "#eeeff3", rx=2, layer="labels")  # keeps the lifelines off the condition
+    c.text(88, 149, "[you are a test user on your own app]", 10, INK_600, MONO)
     msg("google", "you", 182, "3 · CONSENT SCREEN", "link")
     msg("you", "google", 212, "4 · ALLOW SHEETS", "brand")
     msg("google", "n8n", 242, "5 · TOKENS", "accent")
     c.chip(258, 262, "stored encrypted · refresh ≤ 7 days", "go")
     c.path([(46, 284), (496, 284)], "muted", dashed=True, marker=False, width=1)
-    c.text(52, 298, "[else]", 10, INK_600, MONO, layer="under")
+    c.rect(48, 289, 44, 12, "#eeeff3", rx=2, layer="labels")
+    c.text(52, 298, "[else]", 10, INK_600, MONO)
     msg("google", "you", 320, "ACCESS BLOCKED", "danger")
     msg("n8n", "sheets", 360, "6 · READ ROWS + TOKEN", "link")
     msg("sheets", "n8n", 390, "7 · ROWS", "muted", dashed=True)
@@ -283,13 +285,13 @@ def done_board():
         ("Google · Sheets", "Your own OAuth app", "Credential says Account connected", "dropdown shows “Ready Delight Workbook”"),
         ("Google · Gmail", "OAuth credential", "Proof-of-life email arrives", "subject: Ready Delight – proof of life"),
         ("OpenRouter", "API key + credit limit", "Write greeting returns text", "output field: text"),
-        ("Telegram", "your own bot", "Message lands on your phone", "starts with ✅ Proof of life"),
-        ("Chat ID", "from the exercise", "Edit Fields shows a number", "a number like 5550001234"),
+        ("Telegram", "Your own bot", "Message lands on your phone", "starts with ✅ Proof of life"),
+        ("Chat ID", "From the exercise", "Edit Fields shows a number", "a number like 5550001234"),
         ("Exported JSON", "Download from n8n", "Search it for your key", "0 matches — names and IDs only"),
     ]
     cells = "".join(f'<div class="tile go"><div class="tk">{a}</div><div class="tt">{b}</div><div class="tp">{c}</div>'
                     f'<div class="sig">{md(d)}</div></div>' for a, b, c, d in tiles)
-    return f'<div class="tiles" style="grid-template-columns:repeat(3,1fr)">{cells}</div>'
+    return f'<div class="tiles fill" style="grid-template-columns:repeat(3,1fr)">{cells}</div>'
 
 
 # ── 9 · error triage tree ──────────────────────────────────────────────────
@@ -343,13 +345,13 @@ def practice_board():
     qs = ["A classmate posts a screenshot that shows their API key. What do they do now, **in order**?",
           "Your OAuth **client secret** leaks. What can someone do with it — and what still needs **your** Google sign-in?",
           "You typed a key into an HTTP Request header field instead of a credential. Where has it ended up?"]
-    q = "".join(f'<div class="tile"><div class="tk">Question {i}</div><div class="tt" style="font-weight:600;font-size:15px;line-height:1.4">{md(t)}</div></div>'
+    q = "".join(f'<div class="tile"><div class="tk">Question {i}</div><div class="tt q">{md(t)}</div></div>'
                 for i, t in enumerate(qs, 1))
     exitc = ("<div class=\"tile go\"><div class=\"tk\">Exit check · before you leave</div>"
-             "<div class=\"tp\" style=\"font-size:14px;line-height:1.7\">✓ four credentials connected and named <b>Credential name - Your full name</b><br>"
+             "<div class=\"tp todo\">✓ four credentials connected and named <b>Credential name - Your full name</b><br>"
              "✓ proof of life received on Telegram and Gmail<br>✓ chat ID saved somewhere you can find it<br>"
              "✓ OpenRouter key has a credit limit<br>✓ nothing activated on a shared bot</div></div>")
-    return f'<div class="tiles" style="grid-template-columns:1fr 1fr">{q}{exitc}</div>'
+    return f'<div class="tiles fill" style="grid-template-columns:1fr 1fr">{q}{exitc}</div>'
 
 
 SLIDES = [
@@ -379,7 +381,7 @@ SLIDES = [
                     steps=["Set a **credit limit on the OpenRouter key itself**, not only the account.",
                            "Allow Google **only the scopes** a workflow needs.",
                            "Make **one bot per student** — never share a token."],
-                    note=("If it leaks", "Kill it first (right-hand column), then update the credential in n8n once.")),
+                    note=("If it leaks", "Kill it first (the “How to kill it” column), then update the credential in n8n once.")),
      "cols": "1fr 300px"},
 
     {"sec": "keys", "kind": "figure", "kicker": "Credentials · your own Google app", "title": "Your own OAuth app: two values cross between Google and n8n",

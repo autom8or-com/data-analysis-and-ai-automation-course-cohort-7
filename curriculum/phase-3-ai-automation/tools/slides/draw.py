@@ -134,6 +134,11 @@ class Canvas:
                 col = TONES[kind.split("-", 1)[1]][0]
                 dash = ' stroke-dasharray="5,4"' if kind.startswith("dash-") else ""
                 self.over.append(f'<line x1="{x}" y1="{y}" x2="{x + 22}" y2="{y}" stroke="{col}" stroke-width="1.8"{dash}/>')
+            elif kind.startswith(("fill-", "tick-", "dot-")):  # a mark drawn exactly as it is in the figure
+                shape, col = kind.split("-", 1)
+                self.over.append({"fill": f'<rect x="{x}" y="{y - 6}" width="22" height="12" rx="3" fill="{col}"/>',
+                                  "tick": f'<rect x="{x + 9.5}" y="{y - 9}" width="3" height="18" rx="1.5" fill="{col}"/>',
+                                  "dot": f'<circle cx="{x + 11}" cy="{y}" r="7" fill="{col}"/>'}[shape])
             else:
                 fill, stroke, dash = KINDS[kind]
                 self.over.append(f'<rect x="{x}" y="{y - 7}" width="22" height="14" rx="{7 if kind == "person" else 3}" fill="{fill}" stroke="{stroke}"{dash}/>')
@@ -143,7 +148,8 @@ class Canvas:
     def render(self):
         mk = "".join(f'<marker id="{self.slug}-{m}" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">'
                      f'<polygon points="0 0, 9 3.5, 0 7" fill="{c}"/></marker>' for c, m in TONES.values())
-        return (f'<svg viewBox="0 0 {self.w} {self.h}" xmlns="http://www.w3.org/2000/svg" role="img" '
+        wide = ' class="wide"' if self.w > 900 else ""  # full-width figures pan further in the phone layout
+        return (f'<svg{wide} viewBox="0 0 {self.w} {self.h}" xmlns="http://www.w3.org/2000/svg" role="img" '
                 f'aria-labelledby="{self.slug}-title {self.slug}-desc"><title id="{self.slug}-title">{escape(self.title)}</title>'
                 f'<desc id="{self.slug}-desc">{escape(self.desc)}</desc><defs>{mk}</defs>'
                 f'<rect width="100%" height="100%" fill="{self.bg}"/>'
