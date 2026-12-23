@@ -1,0 +1,174 @@
+{
+  "name": "W01 Thu · Exercise · Low-stock report (starter)",
+  "nodes": [
+    {
+      "id": "71275c5f-a896-49bb-ab38-6e4be4f40531",
+      "name": "Every day at 8 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "7bfe60bf-ed97-4691-aab0-45c6084e520a",
+      "name": "Read Products tab",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Ready Delight Workbook"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Products"
+        }
+      }
+    },
+    {
+      "id": "dd0140d5-5c89-4866-8146-61fb1d4fcbf1",
+      "name": "Format each product line",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "line",
+              "name": "line",
+              "value": "={{ $json.name }} — {{ $json.stock_on_hand }} in stock (reorder at {{ $json.reorder_level }}) · stock value ₦{{ (Number($json.stock_on_hand) * Number($json.unit_price)).toLocaleString('en-NG') }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "notes": "TODO: report only products below reorder level, and send '✅ All stock healthy' when none are."
+    },
+    {
+      "id": "7414b98e-492c-4f35-9f75-77922fd8a371",
+      "name": "Combine lines into one item",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "aggregate": "aggregateIndividualFields",
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "line"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d2dc16b1-32ca-48d5-a214-221203bfcc31",
+      "name": "Email the stock report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "YOUR_GMAIL_ADDRESS",
+        "subject": "=Morning Stock Report – {{ $now.setZone('Africa/Lagos').toFormat('dd LLL yyyy') }}",
+        "emailType": "html",
+        "message": "=<h2>Ready Delight – Morning Stock Report</h2><p>{{ $now.setZone('Africa/Lagos').toFormat('cccc, dd LLLL yyyy') }}</p><ul>{{ $json.line.map(l => '<li>' + l + '</li>').join('') }}</ul><p>{{ $json.line.length }} products checked.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "webhookId": "b813b223-68fd-44e9-a88f-355fb1e88eaf"
+    }
+  ],
+  "connections": {
+    "Every day at 8 AM": {
+      "main": [
+        [
+          {
+            "node": "Read Products tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Products tab": {
+      "main": [
+        [
+          {
+            "node": "Format each product line",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format each product line": {
+      "main": [
+        [
+          {
+            "node": "Combine lines into one item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine lines into one item": {
+      "main": [
+        [
+          {
+            "node": "Email the stock report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Lagos"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

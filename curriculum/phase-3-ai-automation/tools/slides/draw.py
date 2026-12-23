@@ -66,7 +66,9 @@ class Canvas:
 
     def label(self, cx, cy, s, color=INK_600, anchor="middle", size=9.5):
         """Connector label centred at (cx, cy) on an opaque mask. Caller keeps ≥6px from the stroke."""
-        w = tw(s, size) + 10
+        # letter-spacing 0.04em widens the run; 16px keeps ~8px each side, which absorbs the
+        # wider glyph rendering of Linux Chromium (CI) — 10px with no spacing overflowed there
+        w = tw(s, size) + len(s) * size * 0.04 + 16
         x = cx - w / 2 if anchor == "middle" else (cx if anchor == "start" else cx - w)
         self.labels.append(f'<g data-qa="label"><rect data-qa-box="1" x="{x:.1f}" y="{cy - 8:.1f}" width="{w:.1f}" height="15" rx="3" fill="{self.bg}"/>'
                            f'<text x="{x + w / 2:.1f}" y="{cy + 3.5:.1f}" fill="{color}" font-size="{size}" font-family="{MONO}" '
@@ -95,7 +97,7 @@ class Canvas:
         col = {"brand": INDIGO_300, "accent": EMERALD, "danger": DANGER, "muted": INK_300, "link": SKY_700}[tone]
         fill = fill or {"brand": INDIGO_50, "accent": EMERALD_100, "danger": "#fdeeee", "muted": WHITE, "link": SKY_100}[tone]
         dash = ' stroke-dasharray="6,4"' if dashed else ""
-        lw = tw(label.upper(), 9.5) + len(label) * 9.5 * 0.12 + 16  # letter-spacing 0.12em widens the run
+        lw = tw(label.upper(), 9.5) + len(label) * 9.5 * 0.12 + 24  # letter-spacing 0.12em widens the run; 8px inset + room for Linux rendering
         self.under.append(f'<rect data-qa="zone" x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{fill}" fill-opacity="0.55" stroke="{col}" stroke-width="1.2"{dash}/>'
                           f'<g data-qa="zonelabel"><rect data-qa-box="1" x="{x + 14}" y="{y - 8}" width="{lw:.1f}" height="16" rx="4" fill="{self.bg}"/>'
                           f'<text x="{x + 22}" y="{y + 3.5}" fill="{col if tone != "brand" else INDIGO}" font-size="9.5" font-family="{MONO}" font-weight="700" letter-spacing="0.12em">{escape(label.upper())}</text></g>')

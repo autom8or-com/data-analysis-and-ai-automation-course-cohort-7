@@ -1,0 +1,72 @@
+{
+  "name": "W01 Wed · Exercise · Find my Telegram chat ID",
+  "nodes": [
+    {
+      "id": "567e44b3-4689-4ed0-a4a7-526784668522",
+      "name": "When I message my bot",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "updates": [
+          "message"
+        ]
+      },
+      "webhookId": "40df474b-8a6b-40cc-a859-d5edc417e992"
+    },
+    {
+      "id": "8220432f-e363-486b-8f96-7404098dec6e",
+      "name": "Extract my chat ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "chat-id",
+              "name": "chat_id",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "first-name",
+              "name": "first_name",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "notes": "TODO: drag message.chat.id and message.from.first_name from the trigger output into these fields."
+    }
+  ],
+  "connections": {
+    "When I message my bot": {
+      "main": [
+        [
+          {
+            "node": "Extract my chat ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
