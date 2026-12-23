@@ -8,17 +8,26 @@ The same script runs in the content step (to fix problems before pushing) and in
   diagram   text overflowing its node, chip or label box · labels overlapping each other ·
             a connector label sitting on a box · free text crossing a box edge · text
             outside the diagram
+            · a line running through a label · a legend swatch nothing in the figure matches
+  reading   text too faint for its background · half-empty panels and tiles · boxed code in a
+            headline · wording that points by position ("right-hand column") · tile capitals
+  phone     reading layout at 328px: nothing wider than the screen, no text under 13px, room
+            beside the control buttons
   brand     Aperture, Manrope and Space Mono actually loaded
   numbers   every ₦ figure on a slide must come from the reference workbook (data.py)
-  behaviour Next/Prev and the slide count work · print gives one page per slide
+  behaviour Next/Prev, arrow keys and full screen work · Ctrl/Cmd shortcuts are left alone ·
+            favicon present · print gives one page per slide
   app       no raw CSS printed on the page · icon font not overridden · every built deck
-            reachable from the menu, its frame shows the deck, and Next works inside the frame
+            reachable from the menu, its frame shows the deck, and Next works inside the frame ·
+            the running Streamlit is the pinned version · favicon · previous/next links ·
+            frame fits the slide on five screens · headline not under the top bar after Next ·
+            button text inside its button
 
 Usage (from tools/slides):
   python qa.py                               every built deck
   python qa.py w01_wed                       one session
   python qa.py --app http://localhost:8601   also smoke-test the running Streamlit app
-  python qa.py --shots OUT_DIR               write one PNG per slide (attach to the PR)
+  python qa.py --shots OUT_DIR               write one PNG per slide, plus phone-size ones
   python qa.py --json report.json            machine-readable report
 Exit code 1 when any error is found; warnings never fail the run.
 """
@@ -113,6 +122,83 @@ SLIDE_JS = r"""
       if (area(shrink(ra), shrink(rb)) > 3) add('error', `labels overlap: “${short(a.textContent)}” / “${short(b.textContent)}”`);
     }
   }
+  // ── readability (every rule here is a mistake Week 1 actually shipped) ──
+  const rgba = (c) => { const m = (c || '').match(/[\d.]+/g); if (!m || c === 'none') return [0, 0, 0, 0];
+    return [+m[0], +m[1], +m[2], m[3] === undefined ? 1 : +m[3]]; };
+  const over = (top, under) => [0, 1, 2].map(i => top[i] * top[3] + under[i] * (1 - top[3]));
+  const lum = (c) => { const f = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const htmlBg = (el) => { const chain = []; for (let e = el; e && e !== s.parentElement; e = e.parentElement) chain.unshift(e);
+    return chain.reduce((bg, e) => over(rgba(getComputedStyle(e).backgroundColor), bg), [255, 255, 255]); };
+  const fillOf = (e) => { const cs = getComputedStyle(e), c = rgba(cs.fill); c[3] *= parseFloat(cs.fillOpacity) * parseFloat(cs.opacity); return c; };
+  const holds = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  const before = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const faint = {};
+  const judge = (text, fg, bg, size, weight) => {
+    const need = size >= 24 || (size >= 18.6 && weight >= 700) ? 3 : 4.5, got = ratio(over(fg, bg), bg);
+    if (got < need - 0.05) (faint[`${got.toFixed(1)}:1, needs ${need}:1`] ??= []).push(short(text)); };
+  for (const el of s.querySelectorAll('*')) {
+    if (el.closest('svg') || !R(el).width) continue;
+    const own = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ');
+    if (!/[\p{L}\p{N}]/u.test(own)) continue;
+    const cs = getComputedStyle(el); judge(own, rgba(cs.color), htmlBg(el), parseFloat(cs.fontSize), +cs.fontWeight);
+  }
+  for (const svg of s.querySelectorAll('svg')) {
+    const shapes = [...svg.querySelectorAll('rect, circle, polygon, path')].filter(e => !e.closest('defs')).map(e => [e, R(e), fillOf(e)]);
+    const base = htmlBg(svg);
+    const lines = [...svg.querySelectorAll('path, line')].filter(e => !e.closest('defs') && !e.closest('[data-legend]') && fillOf(e)[3] === 0 || e.tagName === 'line' && !e.closest('[data-legend]'));
+    const points = lines.map(e => { const m = e.getScreenCTM(), n = e.getTotalLength(), pts = [];
+      for (let d = 0; d <= n; d += 2) { const p = e.getPointAtLength(d).matrixTransform(m); pts.push([p.x, p.y]); } return [e, pts]; });
+    for (const t of svg.querySelectorAll('text')) {
+      const r = R(t), cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2, cs = getComputedStyle(t);
+      if (!/[\p{L}\p{N}]/u.test(t.textContent)) continue;
+      const bg = shapes.filter(([e, b]) => before(e, t) && holds(b, cx, cy)).reduce((c, [, , f]) => over(f, c), base);
+      judge(t.textContent, fillOf(t), bg, parseFloat(cs.fontSize), +cs.fontWeight);
+      // a line may pass behind a label only where an opaque mask covers it
+      const box = {left: r.left + 2, right: r.right - 2, top: r.top + 3, bottom: r.bottom - 3};
+      for (const [e, pts] of points) {
+        const hit = pts.find(([x, y]) => holds(box, x, y) && (before(t, e) ||
+          !shapes.some(([m, b, f]) => f[3] > 0.95 && before(e, m) && before(m, t) && holds(b, x, y))));
+        if (hit) { add('error', `a line runs through “${short(t.textContent)}” — move the text or put an opaque mask under it`); break; }
+      }
+    }
+    // every legend swatch must look like something in the figure
+    const g = svg.querySelector('[data-legend]');
+    if (g) {
+      const key = (e, parts) => { const c = getComputedStyle(e); return parts.map(p => p === 'dash' ? c.strokeDasharray !== 'none' : c[p]).join('|'); };
+      const marks = [...svg.querySelectorAll('rect, circle, path, line, polygon')].filter(e => !e.closest('defs') && !e.closest('[data-legend]'));
+      const kids = [...g.children];
+      kids.forEach((e, i) => {
+        const label = kids[i + 1]; if (!label || label.tagName !== 'text' || e.tagName === 'text') return;
+        const isLine = e.tagName === 'line', c = getComputedStyle(e);
+        const parts = isLine ? ['stroke', 'dash'] : c.stroke === 'none' ? ['fill'] : ['fill', 'stroke', 'dash'];
+        const same = marks.filter(m => isLine ? /path|line/i.test(m.tagName) : !/^line$/i.test(m.tagName));
+        if (!same.some(m => key(m, parts) === key(e, parts)))
+          add('error', `legend “${short(label.textContent)}” uses a colour or line style that nothing in the figure has — use the mark's own kind (fill-/tick-/dot-<colour> for solid marks)`);
+      });
+    }
+  }
+  for (const [why, texts] of Object.entries(faint))
+    add('error', `text too faint (${why}): ${[...new Set(texts)].slice(0, 4).map(t => `“${t}”`).join(', ')}`);
+
+  // no half-empty panels: HTML figures must use the height they are given
+  if (fig && !fig.querySelector('svg')) {
+    const inner = [...fig.children].filter(e => R(e).height), used = inner.reduce((h, e) => h + R(e).height, 0);
+    if (used / R(fig).height < 0.7) add('error', `figure panel is ${Math.round(100 - 100 * used / R(fig).height)}% empty — use class "tiles fill", more rows, or larger text`);
+    for (const t of fig.querySelectorAll('.tile')) {
+      const kids = [...t.children].map(R), tall = Math.max(...kids.map(k => k.bottom)) - Math.min(...kids.map(k => k.top));
+      if (tall / R(t).height < 0.3) add('error', `tile “${short(t.textContent)}” is mostly empty — enlarge its text`);
+    }
+  }
+  const boxed = s.querySelector('h2 code');
+  if (boxed && rgba(getComputedStyle(boxed).backgroundColor)[3] > 0) add('error', 'code in the headline is boxed and collides with the line above');
+  // wording that breaks when the layout changes, or that points at the wrong place
+  const prose = [...s.querySelectorAll('.lede, .aside, .tile')].map(e => e.textContent).join(' ');
+  const where = prose.match(/\b(left|right)(-hand)? (column|side|panel|tile)\b|\b(column|panel) (on the )?(left|right)\b/i);
+  if (where) add('error', `“${where[0]}” points by position — name the column or box instead (phones rearrange the slide)`);
+  for (const t of s.querySelectorAll('.tile .tt'))
+    if (/^[a-z]/.test(t.textContent.trim()) && !/^n8n\b/.test(t.textContent.trim())) add('error', `tile title “${short(t.textContent)}” should start with a capital`);
   return out;
 }
 """
@@ -138,6 +224,8 @@ def check_deck(page, name, deck_path, shots):
         if not page.evaluate(f"document.fonts.check({json.dumps(sample)})"):
             add("error", "-", f"font not loaded: {font}")
 
+    if not page.query_selector('link[rel="icon"]'):
+        add("error", "-", "the deck has no favicon")
     ids = page.evaluate("[...document.querySelectorAll('.slide')].map(s => s.id)")
     # behaviour: count, Next, Prev
     count = page.inner_text("#count")
@@ -148,21 +236,47 @@ def check_deck(page, name, deck_path, shots):
     page.click("#next")
     if page.inner_text("#count") != f"2 / {len(ids)}":
         add("error", "-", "Next does not advance the deck")
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("ArrowLeft")
+    if page.inner_text("#count") != f"2 / {len(ids)}":
+        add("error", "-", "arrow keys do not move the deck")
+    if page.evaluate("""() => !document.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', ctrlKey: true, bubbles: true, cancelable: true}))"""):
+        add("error", "-", "the deck captures Ctrl/Cmd shortcuts, so find-in-page stops working")
+    page.click("#fs")
+    page.wait_for_timeout(500)
+    if not page.evaluate("document.body.classList.contains('presenting')"):
+        add("error", "-", "Full screen does not start")
+    page.keyboard.press("f")
+    page.wait_for_timeout(500)
+    if page.evaluate("document.body.classList.contains('presenting')"):
+        add("error", "-", "F does not leave full screen")
 
     # phone (328px is the frame the app gives a 360px screen): slides reflow to reading size; nothing may be cut off at the right edge
     page.set_viewport_size({"width": 328, "height": 640})
-    page.wait_for_function("document.body.classList.contains('reading')")
-    page.click("#prev")
-    for n, sid in enumerate(ids, 1):
+    page.wait_for_timeout(400)
+    phone = page.evaluate("document.body.classList.contains('reading')")
+    if not phone:
+        add("error", "-", "no phone layout: the deck only shrinks on a 328px screen, so its text is unreadable (rebuild with the current deck.py)")
+    else:
+        page.click("#prev")
+    for n, sid in enumerate(ids if phone else [], 1):
         if n > 1:
             page.click("#next")
         over = page.evaluate("document.documentElement.scrollWidth - innerWidth")
         if over > 1:
             add("error", f"{n:02d} {sid}", f"phone layout is {over}px wider than the screen")
+        if n == 1:  # wider fonts on Linux and Android need spare room beside the buttons
+            spare = page.evaluate("""Math.min(...[...document.querySelectorAll('.bar button')].filter(b => b.offsetWidth)
+              .map(b => b.getBoundingClientRect()).map(r => Math.min(r.left, innerWidth - r.right)))""")
+            if spare < 4:
+                add("error", "-", f"phone control bar has only {spare:.0f}px to spare")
         small = page.evaluate("""(id) => [...document.getElementById(id).querySelectorAll('p, li, td, .tp, .tt')]
           .filter(e => e.offsetParent && !e.closest('svg') && parseFloat(getComputedStyle(e).fontSize) < 13).length""", sid)
         if small:
             add("error", f"{n:02d} {sid}", f"phone layout has {small} text blocks under 13px")
+        if shots:
+            os.makedirs(shots, exist_ok=True)
+            page.screenshot(path=os.path.join(shots, f"phone-{name}-{n:02d}-{sid}.png"), full_page=True)
 
     # measure each slide at 1:1 with the control bar hidden
     # resize first: the deck refits itself on resize, which would undo the 1:1 override
@@ -211,6 +325,11 @@ def check_deck(page, name, deck_path, shots):
 def check_app(page, base):
     issues = []
     add = lambda level, where, msg: issues.append({"level": level, "slide": where, "msg": msg})
+    # the server installs exactly this version; testing another one hides real defects (Week 1: 1.50 locally, 1.69 live)
+    req = open(os.path.join(HERE, "..", "..", "app", "requirements.txt"), encoding="utf-8").read()
+    pinned = re.search(r"^streamlit==([\d.]+)", req, re.M)
+    if not pinned:
+        add("error", "app", "app/requirements.txt must pin Streamlit exactly (streamlit==X.Y.Z)")
     page.set_viewport_size({"width": 1440, "height": 1000})
     page.goto(base.rstrip("/") + "/")
     built = [n for n, (w, d) in SESSIONS.items() if os.path.exists(os.path.join(WEEKS, w, d, "slides", "deck.html"))]
@@ -218,6 +337,11 @@ def check_app(page, base):
         page.wait_for_selector("text=No sessions have been released yet.", timeout=30000)
         return issues
     page.wait_for_selector(".pa-hero", timeout=30000)
+    running = page.evaluate("(document.querySelector('[class*=pa-streamlit-]') || {className: ''}).className.replace(/^.*pa-streamlit-/, '').replaceAll('_', '.')")
+    if pinned and running != pinned.group(1):
+        add("error", "app", f"the app under test runs Streamlit {running or 'unknown'}, the live site runs {pinned.group(1)} — pip install -r app/requirements.txt and restart it")
+    if "favicon" not in open(os.path.join(HERE, "..", "..", "app", "streamlit_app.py"), encoding="utf-8").read() or not page.query_selector('link[rel*="icon"]'):
+        add("error", "home", "the app has no favicon")
     body = page.inner_text("body")
     for marker in (":root{", "@font-face", "font-family:", "</style>", "<div class="):
         if marker in body:
@@ -247,6 +371,33 @@ def check_app(page, base):
         if n != want:
             add("error", path, f"frame shows {n} slides, the built deck has {want}")
         check_icons(path)
+        i = links.index(path) if path in links else -1
+        want_links = [links[k] for k in (i - 1, i + 1) if i >= 0 and 0 <= k < len(links)]
+        got_links = page.evaluate("[...document.querySelectorAll('[data-testid=\"stPageLink\"] a')].map(a => a.getAttribute('href').split('/').pop())")
+        if got_links != want_links:
+            add("error", path, f"previous/next links go to {got_links}, expected {want_links}")
+        # the frame fits the slide on every screen, and a new slide starts below the app's top bar
+        for w, h in ((360, 740), (844, 390), (820, 1180), (1366, 650), (1920, 1080)):
+            page.set_viewport_size({"width": w, "height": h})
+            page.wait_for_timeout(350)
+            f = frame.evaluate("""() => { const b = document.body.classList.contains('reading'), s = document.querySelector('.stage').getBoundingClientRect();
+              return {reading: b, frame: innerHeight, slide: s.height, need: document.documentElement.scrollHeight, over: document.documentElement.scrollWidth - innerWidth}; }""")
+            if f["over"] > 1:
+                add("error", path, f"deck is {f['over']}px wider than its frame at {w}x{h}")
+            if f["need"] > f["frame"] + 2:
+                add("error", path, f"deck is cut off at the bottom at {w}x{h}")
+            if not f["reading"] and f["frame"] - f["slide"] > 90:
+                add("error", path, f"{f['frame'] - f['slide']:.0f}px of empty frame around the slide at {w}x{h}")
+            if not f["reading"] and f["frame"] > h - 60:
+                add("error", path, f"slide and buttons do not fit the window at {w}x{h}")
+            if f["reading"]:
+                frame.click("#next")
+                page.wait_for_timeout(300)
+                if frame_el.bounding_box()["y"] < 55:
+                    add("error", path, f"Next leaves the headline under the app's top bar at {w}x{h}")
+                frame.click("#prev")
+        page.set_viewport_size({"width": 1440, "height": 1000})
+        page.wait_for_timeout(300)
         frame.click("#next")
         if not frame.inner_text("#count").startswith("2 /"):
             add("error", path, "Next does not advance the deck inside the app frame")

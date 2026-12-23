@@ -122,7 +122,7 @@ with `content/n8n-week-`:
 | `GDRIVE_PHASE3_FOLDER_ID` | Routine env — Drive parent for Phase 3 solutions |
 | `GITHUB_TOKEN` | Routine env — authenticated `git push` |
 | `PHASE3_LIVE_RUN`, `LIVE_TEST_GMAIL`, `LIVE_TEST_TELEGRAM_CHAT_ID`, `LIVE_TEST_SHEET_URL`, `LIVE_CRED_*` | Routine env — only to enable validation pass 2 |
-| Python + `pip install -r curriculum/phase-3-ai-automation/tools/slides/requirements-qa.txt` and `python -m playwright install --with-deps chromium` | Routine setup step |
+| Python + `pip install -r curriculum/phase-3-ai-automation/tools/slides/requirements-qa.txt -r curriculum/phase-3-ai-automation/app/requirements.txt` and `python -m playwright install --with-deps chromium` | Routine setup step |
 
 ## References
 - `references/workflow-conventions.md` — naming, folder, placeholders, credentials, settings, export.

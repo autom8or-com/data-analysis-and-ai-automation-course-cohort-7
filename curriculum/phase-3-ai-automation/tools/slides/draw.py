@@ -18,6 +18,9 @@ TONES = {  # stroke, marker id
     "muted": (INK_500, "a"), "brand": (INDIGO, "b"), "accent": (EMERALD, "g"),
     "link": (SKY_700, "l"), "warn": (AMBER_600, "w"), "danger": (DANGER, "d"),
 }
+# strokes are often too light to read as small text; every small label uses this darker partner instead
+READABLE = {INK_300: INK_600, INK_500: INK_600, INDIGO_300: INDIGO, INDIGO_200: INDIGO, EMERALD: EMERALD_800,
+            AMBER: "#7a4f12", AMBER_600: "#7a4f12", DANGER: "#9e2626"}
 KINDS = {  # fill, stroke, dash
     "step": (WHITE, INK_300, ""), "brand": (WHITE, INDIGO, ""), "focal": (EMERALD_100, EMERALD, ""),
     "store": (INDIGO_50, INDIGO_300, ""), "external": (WHITE, SKY_700, ""), "warn": (GOLD_100, AMBER_600, ""),
@@ -43,7 +46,7 @@ class Canvas:
               f'font-weight="{weight}" text-anchor="{anchor}"{extra}>{escape(s)}</text>')
         getattr(self, layer).append(el)
 
-    def eyebrow(self, x, y, s, color=INK_500, anchor="start", layer="over"):
+    def eyebrow(self, x, y, s, color=INK_600, anchor="start", layer="over"):
         self.text(x, y, s.upper(), 9.5, color, MONO, 700, anchor, layer, ls="0.12em")
 
     # ── connectors ──────────────────────────────────────────────────────
@@ -86,7 +89,7 @@ class Canvas:
         if tag:
             tgw = tw(tag, 8.5) + 10
             p.append(f'<rect x="{cx - tgw / 2:.1f}" y="{top - 10:.1f}" width="{tgw:.1f}" height="13" rx="3" fill="{WHITE}" stroke="{stroke}" stroke-opacity="0.6"/>'
-                     f'<text x="{cx:.1f}" y="{top:.1f}" fill="{INK_500 if stroke == INK_300 else stroke}" font-size="8.5" font-family="{MONO}" font-weight="700" text-anchor="middle" letter-spacing="0.08em">{escape(tag)}</text>')
+                     f'<text x="{cx:.1f}" y="{top:.1f}" fill="{READABLE.get(stroke, stroke)}" font-size="8.5" font-family="{MONO}" font-weight="700" text-anchor="middle" letter-spacing="0.08em">{escape(tag)}</text>')
             top += 17
         p.append(f'<text x="{cx:.1f}" y="{top:.1f}" fill="{INK}" font-size="{name_size}" font-family="{TEXT}" font-weight="700" text-anchor="middle">{escape(name)}</text>')
         if sub:
@@ -100,7 +103,7 @@ class Canvas:
         lw = tw(label.upper(), 9.5) + len(label) * 9.5 * 0.12 + 24  # letter-spacing 0.12em widens the run; 8px inset + room for Linux rendering
         self.under.append(f'<rect data-qa="zone" x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{fill}" fill-opacity="0.55" stroke="{col}" stroke-width="1.2"{dash}/>'
                           f'<g data-qa="zonelabel"><rect data-qa-box="1" x="{x + 14}" y="{y - 8}" width="{lw:.1f}" height="16" rx="4" fill="{self.bg}"/>'
-                          f'<text x="{x + 22}" y="{y + 3.5}" fill="{col if tone != "brand" else INDIGO}" font-size="9.5" font-family="{MONO}" font-weight="700" letter-spacing="0.12em">{escape(label.upper())}</text></g>')
+                          f'<text x="{x + 22}" y="{y + 3.5}" fill="{READABLE.get(col, col)}" font-size="9.5" font-family="{MONO}" font-weight="700" letter-spacing="0.12em">{escape(label.upper())}</text></g>')
 
     def pin(self, x, y, n, color=INDIGO):
         self.over.append(f'<g data-qa="pin"><circle data-qa-box="1" cx="{x}" cy="{y}" r="10" fill="{WHITE}" stroke="{color}" stroke-width="1.5"/>'
@@ -128,6 +131,7 @@ class Canvas:
         y = y if y is not None else self.h - 18
         self.over.append(f'<line x1="8" y1="{y - 16}" x2="{self.w - 8}" y2="{y - 16}" stroke="{INK_200}" stroke-width="1"/>')
         self.eyebrow(8, y + 4, "Legend")
+        self.over.append('<g data-legend="1">')  # qa.py checks every swatch against the marks in the figure
         x = 76
         for kind, s in items:
             if kind.startswith(("arrow-", "dash-")):
@@ -140,10 +144,15 @@ class Canvas:
                                   "tick": f'<rect x="{x + 9.5}" y="{y - 9}" width="3" height="18" rx="1.5" fill="{col}"/>',
                                   "dot": f'<circle cx="{x + 11}" cy="{y}" r="7" fill="{col}"/>'}[shape])
             else:
-                fill, stroke, dash = KINDS[kind]
+                if kind.startswith("box-"):  # box-<fill>-<stroke>[-dash]: a box drawn by hand with those colours
+                    _, fill, stroke, *dash = kind.split("-")
+                    dash = ' stroke-dasharray="5,4"' if dash else ""
+                else:
+                    fill, stroke, dash = KINDS[kind]
                 self.over.append(f'<rect x="{x}" y="{y - 7}" width="22" height="14" rx="{7 if kind == "person" else 3}" fill="{fill}" stroke="{stroke}"{dash}/>')
             self.text(x + 30, y + 4, s, 10.5, INK_600, MONO)
             x += 30 + tw(s, 10.5) + 24
+        self.over.append("</g>")
 
     def render(self):
         mk = "".join(f'<marker id="{self.slug}-{m}" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">'

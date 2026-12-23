@@ -6,7 +6,7 @@ solution workflows (16 Nov 2026) produced the same values.
 """
 from data import (COLUMNS, LOW, LOWEST_STOCK, PRODUCTS, ROWS, STRING_FLAGGED, TOP_VALUE, TOTAL_STOCK_VALUE, naira)
 from deck import (AMBER, AMBER_600, EMERALD, EMERALD_100, EMERALD_800, GOLD_100, INDIGO, INDIGO_100, INDIGO_200,
-                  INDIGO_300, INDIGO_50, INK, INK_200, INK_300, INK_400, INK_500, INK_600, INK_700, MONO, SKY_700,
+                  INDIGO_300, INDIGO_50, INK, INK_200, INK_300, INK_400, INK_600, INK_700, MONO, SKY_700,
                   TEXT, WHITE, aside, md)
 from draw import Canvas, tw
 
@@ -73,8 +73,8 @@ def er_diagram():
             c.text(x + 14, y + 50 + i * 17, f, 11, col, MONO, 700 if f[0] in "#→" else 400, layer="nodes")
         extra = len(COLUMNS[t]) - len(fields)
         if extra > 0:
-            c.text(x + 14, y + 50 + len(fields) * 17, f"+ {extra} more column{'s' if extra > 1 else ''}", 10.5, INK_500, MONO, layer="nodes")
-    c.legend([("focal", "read today"), ("brand", "tab"), ("arrow-brand", "1 → N link by matching ID")])
+            c.text(x + 14, y + 50 + len(fields) * 17, f"+ {extra} more column{'s' if extra > 1 else ''}", 10.5, INK_600, MONO, layer="nodes")
+    c.legend([("focal", "read today"), (f"box-{WHITE}-{INDIGO_300}", "tab"), ("arrow-brand", "1 → N link by matching ID")])
     return c.render()
 
 
@@ -89,13 +89,13 @@ def stock_bullets():
     sx = lambda v: x0 + (x1 - x0) * v / vmax
     for v in range(0, vmax + 1, 20):
         c.path([(sx(v), top - 6), (sx(v), top + rh * N)], "muted", marker=False, width=0.6)
-        c.text(sx(v), top + rh * N + 16, str(v), 10, INK_500, MONO, anchor="middle")
-    c.text(x0, 14, "UNITS IN STOCK", 9.5, INK_500, MONO, 700, ls="0.12em")
+        c.text(sx(v), top + rh * N + 16, str(v), 10, INK_600, MONO, anchor="middle")
+    c.text(x0, 14, "UNITS IN STOCK", 9.5, INK_600, MONO, 700, ls="0.12em")
     for i, p in enumerate(rows):
         y = top + i * rh
         low = p["low"]
         c.text(8, y + 15, p["name"], 12, INK if low else INK_700, TEXT, 700 if low else 500)
-        c.text(8, y + 28, p["product_id"], 9.5, INK_500, MONO)
+        c.text(8, y + 28, p["product_id"], 9.5, INK_600, MONO)
         c.rect(x0, y + 6, x1 - x0, 20, "#eaecf0", rx=4)
         c.rect(x0, y + 10, sx(p["stock_on_hand"]) - x0, 12, AMBER if low else INDIGO, rx=3, layer="nodes")
         c.rect(sx(p["reorder_level"]) - 1.5, y + 2, 3, 28, INK, rx=1.5, layer="over")
@@ -136,7 +136,7 @@ def expressions():
         c.rect(622, y + 12, 150, 56, EMERALD_100, EMERALD, rx=10, layer="nodes")
         c.text(634, y + 38, out, 13, EMERALD_800, MONO, 700, layer="nodes")
         c.text(634, y + 56, why, 10, INK_600, TEXT, layer="nodes")
-    c.legend([("store", "input item"), ("brand", "expression"), ("focal", "value out")], y=410)
+    c.legend([(f"box-{WHITE}-{INDIGO_300}", "input item"), (f"box-{INDIGO_50}-{INDIGO_200}", "expression"), ("focal", "value out")], y=410)
     c.h = 426
     return c.render()
 
@@ -243,10 +243,10 @@ def string_trap():
                780, 440)
     rows = sorted(PRODUCTS, key=lambda p: p["stock_on_hand"])
     xs = {"num": 475, "txt": 600}
-    c.text(8, 22, "PRODUCT", 9.5, INK_500, MONO, 700, ls="0.12em")
-    c.text(272, 22, "STOCK / REORDER", 9.5, INK_500, MONO, 700, ls="0.12em")
+    c.text(8, 22, "PRODUCT", 9.5, INK_600, MONO, 700, ls="0.12em")
+    c.text(272, 22, "STOCK / REORDER", 9.5, INK_600, MONO, 700, ls="0.12em")
     c.text(xs["num"], 22, "AS NUMBERS", 9.5, INDIGO, MONO, 700, "middle", ls="0.12em")
-    c.text(xs["txt"], 22, "AS TEXT", 9.5, AMBER_600, MONO, 700, "middle", ls="0.12em")
+    c.text(xs["txt"], 22, "AS TEXT", 9.5, "#7a4f12", MONO, 700, "middle", ls="0.12em")
     missed = [p for p in LOW if p not in STRING_FLAGGED]
     for i, p in enumerate(rows):
         y = 36 + i * 36
@@ -262,7 +262,7 @@ def string_trap():
                 c.raw(f'<circle cx="{xs[key]}" cy="{y + 16}" r="7" fill="none" stroke="{INK_300}" stroke-width="1.4"/>')
         if miss:
             c.text(xs["txt"] + 18, y + 21, '"9" > "15" → missed', 10.5, "#9e2626", MONO, 700)
-    c.legend([(f"dot-{INDIGO}", "flagged as numbers"), (f"dot-{AMBER}", "flagged as text"), ("danger", "missed by text comparison")], y=424)
+    c.legend([(f"dot-{INDIGO}", "flagged as numbers"), (f"dot-{AMBER}", "flagged as text"), ("box-#fdeeee-#cf3b3b-dash", "missed by text comparison")], y=424)
     c.h = 440
     return c.render()
 

@@ -127,5 +127,7 @@ h1,h2,h3,h4,h5{font-family:var(--display)!important;font-weight:400!important;co
 
 
 def apply():
+    # qa.py reads the version from this class, so it can refuse to test a version the live site does not run
+    st.markdown(f'<i class="pa-streamlit-{st.__version__.replace(".", "_")}" style="display:none"></i>', unsafe_allow_html=True)
     # no blank lines: Markdown would end the HTML block and print the rest of the CSS as text
     st.markdown("\n".join(line for line in CSS.splitlines() if line.strip()), unsafe_allow_html=True)

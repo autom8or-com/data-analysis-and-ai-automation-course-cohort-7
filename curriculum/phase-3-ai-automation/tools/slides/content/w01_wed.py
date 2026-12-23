@@ -3,7 +3,7 @@
 Diagram facts come from the Week 1 workflows on n8n and their pinned test run
 (Telegram update used in the chat-ID exercise, 16 Nov 2026).
 """
-from deck import (AMBER_600, DANGER, EMERALD_800, INDIGO, INK_500, INK_600, INK_700, MONO, SKY_700, TEXT, WHITE,
+from deck import (AMBER_600, DANGER, EMERALD_800, INDIGO, INK_600, INK_700, MONO, SKY_700, TEXT, WHITE,
                   aside, md)
 from draw import Canvas
 
@@ -70,7 +70,7 @@ def anatomy():
     # items preview, tied to the connector it describes
     c.path([(390, cy + 4), (390, 270)], "muted", dashed=True, marker=False, width=1)
     c.rect(390, 270, 360, 74, WHITE, "#c1c7dd", rx=8, layer="nodes")
-    c.text(404, 290, "ITEMS ON THIS WIRE · 1 ITEM", 9.5, INK_500, MONO, 700, layer="nodes", ls="0.12em")
+    c.text(404, 290, "ITEMS ON THIS WIRE · 1 ITEM", 9.5, INK_600, MONO, 700, layer="nodes", ls="0.12em")
     c.text(404, 312, '[ { "text": "How far, Ready Delight team!', 11, INDIGO, MONO, layer="nodes")
     c.text(404, 330, '     Una groundnut sweet well well…" } ]', 11, INDIGO, MONO, layer="nodes")
     c.node(xs[0], y, w, h, "Run proof of life", "manual trigger", "TRIGGER", "person")
@@ -242,7 +242,7 @@ def proof_trace():
     c.text(434, 376, "Ready Delight – proof of life", 13, "#222222", TEXT, 700, layer="nodes")
     c.text(434, 394, "same greeting, sent by n8n", 11.5, INK_600, TEXT, layer="nodes")
     c.legend([("arrow-link", "call with a credential"), ("dash-muted", "reply"), ("dash-accent", "last hop passes"),
-              ("danger", "what a wrong credential returns")], y=440)
+              ("box-#fdeeee-#cf3b3b", "what a wrong credential returns")], y=440)
     c.h = 456
     return c.render()
 
@@ -257,7 +257,7 @@ def chat_id_json():
              (3, '"id": 5550001234,', "hit"), (3, '"first_name": "Adaeze",', None), (3, '"type": "private"', None),
              (2, "},", None), (2, '"text": "hello"', None), (1, "}", None), (0, "}", None)]
     c.rect(10, 14, 470, 386, WHITE, "#d7dae1", rx=12)
-    c.text(28, 38, "WHAT THE TELEGRAM TRIGGER RECEIVES", 9.5, INK_500, MONO, 700, ls="0.12em")
+    c.text(28, 38, "WHAT THE TELEGRAM TRIGGER RECEIVES", 9.5, INK_600, MONO, 700, ls="0.12em")
     for i, (ind, s, mark) in enumerate(lines):
         y = 66 + i * 25
         if mark == "hit":
@@ -271,10 +271,10 @@ def chat_id_json():
     c.label(520, 200, "DRAG IT", color=EMERALD_800)
     c.node(560, 160, 200, 112, "Extract my chat ID", "chat_id = message.chat.id", "EDIT FIELDS", "focal", name_size=13)
     c.rect(560, 296, 200, 60, WHITE, "#c1c7dd", rx=8)
-    c.text(574, 318, "OUTPUT", 9.5, INK_500, MONO, 700, ls="0.12em")
+    c.text(574, 318, "OUTPUT", 9.5, INK_600, MONO, 700, ls="0.12em")
     c.text(574, 342, 'chat_id: "5550001234"', 11.5, INDIGO, MONO, 700)
     c.path([(660, 272), (660, 296)], "muted")
-    c.legend([("store", "path you follow"), ("focal", "the value you need")], y=424)
+    c.legend([("box-#f3f4f9-#c1c7dd", "path you follow"), ("focal", "the value you need")], y=424)
     c.h = 440
     return c.render()
 
@@ -337,7 +337,7 @@ def triage_tree():
             for k, ln in enumerate(out[:2]):
                 c.text(x + 46, y + 35 + k * 14, ln, 11, INK_600, TEXT, layer="nodes")
     c.node(*root, "Which node turned red?", "open the execution, read the error", "START", "warn")
-    c.legend([("warn", "start here"), ("brand", "where it failed"), ("step", "symptom → fix")])
+    c.legend([("warn", "start here"), ("brand", "where it failed"), ("box-#ffffff-#d7dae1", "symptom → fix")])
     return c.render()
 
 

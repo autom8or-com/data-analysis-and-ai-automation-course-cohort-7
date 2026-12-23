@@ -40,3 +40,15 @@ starter in `exercises/`) is named on the slide where students first open it: the
 "Import `wNN-day-….json`", or, on a full-width slide with no step list, the lede starts with it.
 Solution files are never named on a slide. `qa.py` fails a deck that breaks either half of this rule.
 *Correction: Week 1 Thursday named none of its files, so students wouldn't know which download to use.*
+
+## 8. Readable on every screen, and true to the picture
+Students open the decks on phones; the class sees them on a projector. `qa.py` measures most of this
+(phone layout, contrast, lines through labels, legends, empty panels, button text, frame size). Look for
+what it cannot judge:
+- the phone screenshots read in order, and a wide diagram still makes sense when panned sideways;
+- a legend's words describe its mark, not only its colour;
+- the text names a column or box by its real title ("the How to kill it column"), never by position, and
+  that title is really on the slide;
+- tile titles, table headers and node names in one figure share one capitalisation style;
+- look at the live site and the local app before changing how a page looks, not only after.
+*Correction: "examine the slides in your browser and fix all possible ui and errors: mobile, pc screen etc."*

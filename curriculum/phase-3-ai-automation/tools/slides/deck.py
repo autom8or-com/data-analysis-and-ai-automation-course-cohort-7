@@ -84,13 +84,13 @@ ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:22px
 .chip.warn{background:%(gold100)s;border-color:%(amber)s;color:#7a4f12}
 .chiplabel{font-family:%(mono)s;font-weight:700;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:%(emerald)s;margin-right:4px}
 table.t{width:100%%;border-collapse:collapse;font-size:12.5px}
-table.t th{font-family:%(mono)s;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:%(ink500)s;text-align:left;padding:6px 8px;border-bottom:1.5px solid %(ink200)s;font-weight:700}
+table.t th{font-family:%(mono)s;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:%(ink600)s;text-align:left;padding:6px 8px;border-bottom:1.5px solid %(ink200)s;font-weight:700}
 table.t td{padding:6px 8px;border-bottom:1px solid %(ink100)s;vertical-align:top;line-height:1.35;color:%(ink700)s}
 table.t td:first-child{font-weight:700;color:%(ink)s}
 .foot{font-family:%(mono)s;font-size:11px;color:%(ink500)s;margin-top:10px;display:flex;justify-content:space-between;gap:24px}
 /* figure-level HTML blocks: matrix, tiles */
 .mx{width:100%%;border-collapse:separate;border-spacing:0;font-size:14px;background:#fff;border:1px solid %(ink100)s;border-radius:12px;overflow:hidden}
-.mx th{font-family:%(mono)s;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:%(ink500)s;text-align:left;padding:10px 12px;background:%(i50)s;font-weight:700;border-bottom:1px solid %(ink100)s}
+.mx th{font-family:%(mono)s;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:%(ink600)s;text-align:left;padding:10px 12px;background:%(i50)s;font-weight:700;border-bottom:1px solid %(ink100)s}
 .mx td{padding:16px 14px;border-bottom:1px solid %(ink100)s;vertical-align:top;line-height:1.38;color:%(ink700)s}
 .mx tr:last-child td{border-bottom:0}
 .mx td.rowh{font-weight:700;color:%(ink)s;width:150px}

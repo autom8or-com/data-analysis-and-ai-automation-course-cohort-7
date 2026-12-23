@@ -30,18 +30,33 @@ Paths below are relative to `curriculum/phase-3-ai-automation/tools/slides/`.
 - **Name each downloadable file where students use it** (rubric §7): the demo slide's first step is
   "Import `wNN-day-demo-….json`", and the exercise slide's first step, or its lede on a full-width
   slide, is "Import `wNN-day-exercise-….json`". Never name a solution file. `qa.py` enforces both.
+- **Legends use the mark's own kind.** Node kinds (`focal`, `store`…) and `arrow-` / `dash-<tone>` for
+  shapes drawn with `node` / `path`; `fill-<colour>`, `tick-<colour>`, `dot-<colour>` for solid marks;
+  `box-<fill>-<stroke>[-dash]` for boxes drawn with `rect`. A swatch nothing in the figure matches fails.
+- Small text uses `INK_600` or darker (amber text: `#7a4f12`, emerald: `EMERALD_800`). Labels that sit on
+  a line go through `label()`, which masks it. Tiles that share a panel use class `tiles fill`.
 - `build.py` finds the file automatically from its name and the week folder.
 
 ## Build and gate (loop, max 3 attempts)
+Start the app once, from the repo root, on the version the live site runs (a different Streamlit hides
+real defects; `qa.py` refuses it). Restart it after any change to `app/brand.py`:
+```bash
+pip install -r curriculum/phase-3-ai-automation/app/requirements.txt
+nohup streamlit run curriculum/phase-3-ai-automation/app/streamlit_app.py --server.port 8601 --server.headless true > /tmp/phase3-app.log 2>&1 &
+```
+Then, from `tools/slides/`:
 ```bash
 python build.py wNN_<day>
-python qa.py wNN_<day> --shots ../../../../.pipeline-cache/n8n-week-NN-shots
+python qa.py wNN_<day> --app http://localhost:8601 --shots ../../../../.pipeline-cache/n8n-week-NN-shots
 ```
-1. **qa.py must exit 0.** Fix every error it prints (overflow, overlaps, labels across boxes, clipped
-   figures, unsourced ₦ figures). Warnings (2-line headlines) are allowed but should be rare.
-2. **Screenshot review:** open each PNG and check it against the rubric. Record one line per slide:
-   pass, or what is wrong. Fix and rebuild anything that fails §2 (meaningless diagram) or §3
-   (half-empty frame).
+If the app cannot run in this environment, drop `--app`, say so in the run summary, and rely on CI,
+which always runs it.
+1. **qa.py must exit 0.** Fix every error it prints (overflow, overlaps, lines through labels, legends
+   that match nothing, faint text, half-empty panels, phone layout, unsourced ₦ figures, app frame and
+   buttons; the full list is at the top of `qa.py`). Fix the slide; never loosen a check to pass. Warnings (2-line headlines) are allowed but should be rare.
+2. **Screenshot review:** open each PNG, including the `phone-…` ones, and check it against the rubric. Record one line per slide:
+   pass, or what is wrong. Fix and rebuild anything that fails §2 (meaningless diagram), §3
+   (half-empty frame) or §8 (hard to read).
 3. Update the checkpoint: `slides.<day> = {"status":"qa_pass","attempts":K,"slides":N}`; after 3
    attempts without passing, `needs_human_review` with the remaining issues.
 
