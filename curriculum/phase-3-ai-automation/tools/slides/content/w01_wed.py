@@ -346,7 +346,7 @@ def practice_board():
     q = "".join(f'<div class="tile"><div class="tk">Question {i}</div><div class="tt" style="font-weight:600;font-size:15px;line-height:1.4">{md(t)}</div></div>'
                 for i, t in enumerate(qs, 1))
     exitc = ("<div class=\"tile go\"><div class=\"tk\">Exit check · before you leave</div>"
-             "<div class=\"tp\" style=\"font-size:14px;line-height:1.7\">✓ four credentials connected and named <b>Service – purpose</b><br>"
+             "<div class=\"tp\" style=\"font-size:14px;line-height:1.7\">✓ four credentials connected and named <b>Credential name - Your full name</b><br>"
              "✓ proof of life received on Telegram and Gmail<br>✓ chat ID saved somewhere you can find it<br>"
              "✓ OpenRouter key has a credit limit<br>✓ nothing activated on a shared bot</div></div>")
     return f'<div class="tiles" style="grid-template-columns:1fr 1fr">{q}{exitc}</div>'

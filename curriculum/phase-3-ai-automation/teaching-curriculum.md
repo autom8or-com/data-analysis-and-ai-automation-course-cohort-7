@@ -110,9 +110,10 @@ Added later in the course: **Run_Log** and **Content_Library** tabs (Week 2), **
    - **Google (OAuth2) — check, don't build** (first 10 min): students set up their own Google OAuth app before class (pre-course guide). Walk the five steps on screen — project → enable APIs → consent screen in Testing with yourself as test user → web OAuth client with n8n's OAuth Redirect URL → paste Client ID and secret into n8n, Sign in with Google. Then everyone opens their Sheets and Gmail credentials and confirms **Account connected**. Anyone stuck pairs with a finished neighbour using the guide's error table; most fixes are `redirect_uri_mismatch` (redirect URL not pasted exactly) or "Access blocked" (forgot to add themselves as a test user).
      - *Instructor note:* each student's client lives in **their own** Google Cloud project, so there is no test-user list for the instructor to manage, no 100-user cap, and no Google quota shared across the cohort. One OAuth client serves all of a student's Google credentials (Sheets, Gmail, and later Drive and Docs).
      - *Instructor note:* each app stays in **Testing** publishing status, so Google sign-ins **expire after 7 days**. Students reconnect Google credentials at the start of each Wednesday session (1 minute).
-     - *Instructor note:* publish the PORA n8n **root domain** to students before the pre-course week — they add it under **Branding → Authorized domains**.
+     - *Instructor note:* PORA n8n is `https://pora.aiautom8or.com`; students add its root domain `aiautom8or.com` under **Branding → Authorized domains**.
    - **OpenRouter (API key)**: create a key in the OpenRouter dashboard → set a credit limit on the key → add as an OpenRouter credential in n8n
    - **Telegram (bot token)**: open @BotFather → `/newbot` → copy the token → add as a Telegram credential. One bot per student — a bot can only deliver messages to one webhook.
+   - **Naming rule (every credential, all course)**: `Credential name - Student's full name`, e.g. `Google Sheets - Ada Obi`. The instance is shared and the owner sees every credential, so the name is how you find a student's when helping them
    - **Proof-of-life workflow**: Manual Trigger → OpenRouter (via Basic LLM Chain: "Say hello to Ready Delight in Pidgin") → Telegram (send result to yourself) → Gmail (send same text to yourself)
 
 **Live Demo:**
@@ -804,7 +805,8 @@ This week uses **n8n Agents**, the standalone agents built in n8n's Agents area,
 ## Required Tools
 
 **Infrastructure (provided):**
-- n8n — shared instance on the instructor's Coolify
+- n8n — shared instance on the instructor's Coolify: <https://pora.aiautom8or.com>
+- Slides, workflow files and setup guides: <https://learn.aiautom8or.com> (updates itself from `main`)
 
 **Student accounts:**
 - Google account (Sheets, Gmail, Drive, Docs) — free
@@ -818,7 +820,7 @@ This week uses **n8n Agents**, the standalone agents built in n8n's Agents area,
 
 ## Instructor Setup Checklist
 
-- [ ] Send students the PORA n8n address, its root domain and `resources/google-oauth-setup-guide.md` one week before Week 1
+- [ ] Send students <https://pora.aiautom8or.com> and the setup guide <https://learn.aiautom8or.com/credentials-setup> one week before Week 1 (sources: `resources/credentials-setup-guide.md`, `resources/google-oauth-setup-guide.md`)
 - [ ] Check the guide's screens against the live Google Cloud console the week before (Google renames menus)
 - [ ] Your own Google OAuth app on the PORA instance, for the live demo (same guide)
 - [ ] n8n user accounts created for each student

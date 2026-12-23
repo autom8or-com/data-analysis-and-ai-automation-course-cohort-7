@@ -13,7 +13,9 @@ which is the point of Week 1.
 
 **Before you start**
 - You have accepted your **PORA n8n** invite and can log in.
-- You know the **PORA n8n address** the instructor sent (for example `n8n.<pora-domain>`).
+- You can log in at **<https://pora.aiautom8or.com>**, our PORA n8n address.
+- For the other credentials (OpenRouter, Telegram), see the
+  [credentials guide](https://learn.aiautom8or.com/credentials-setup).
 - Use the same Gmail address for every step.
 
 ---
@@ -40,8 +42,8 @@ Sheets and Docs each need their **own** API — enabling Drive alone is not enou
 2. **App name:** `Ready Delight n8n`. **User support email:** your Gmail. → **Next**.
 3. **Audience:** **External** → **Next**. (Your app is now in **Testing** mode — that is what we want.)
 4. **Contact email:** your Gmail → **Next** → accept the policy → **Create**.
-5. Left menu **Branding** → **Authorized domains** → **Add domain** → the PORA n8n **root domain** the
-   instructor gave you (for example `pora-domain.com`, without `n8n.` or `https://`) → **Save**.
+5. Left menu **Branding** → **Authorized domains** → **Add domain** → type
+   `aiautom8or.com` (without `pora.` or `https://`) → **Save**.
 6. Left menu **Audience** → **Test users** → **Add users** → **your own Gmail** → **Save**.
    **Skip this and Google will block you with "Access blocked".**
 
@@ -50,8 +52,8 @@ Sheets and Docs each need their **own** API — enabling Drive alone is not enou
    Copy the **OAuth Redirect URL** shown at the top. Leave this tab open.
 2. Back in Google: **APIs & Services → Credentials → + Create credentials → OAuth client ID**.
 3. **Application type:** **Web application**. **Name:** `n8n`.
-4. **Authorized redirect URIs → Add URI** → paste the n8n **OAuth Redirect URL** exactly
-   (it ends in `/rest/oauth2-credential/callback`).
+4. **Authorized redirect URIs → Add URI** → paste the n8n **OAuth Redirect URL**.
+   It must be exactly `https://pora.aiautom8or.com/rest/oauth2-credential/callback`.
 5. **Create.** Google shows your **Client ID** and **Client secret**.
    Copy both into a private note now — Google may not show the secret again — and **never** into a Sheet, a chat or GitHub.
 
@@ -60,9 +62,9 @@ Sheets and Docs each need their **own** API — enabling Drive alone is not enou
 2. Click **Sign in with Google** → choose your Gmail.
 3. Google warns **"Google hasn't verified this app"**. That is expected — it is *your* app.
    Click **Continue**, tick the permissions, **Continue**.
-4. Name it `Google Sheets – Ready Delight` → **Save**. You should see **Account connected**.
+4. Name it `Google Sheets - Your Full Name` (for example `Google Sheets - Ada Obi`) → **Save**. You should see **Account connected**.
 5. Repeat **Add credential** for **Gmail OAuth2 API**, using the **same Client ID and secret**
-   (one OAuth client serves all your Google credentials). Drive and Docs can wait until Week 4.
+   (one OAuth client serves all your Google credentials). Name it `Gmail - Your Full Name`. Drive and Docs can wait until Week 4.
 
 ---
 

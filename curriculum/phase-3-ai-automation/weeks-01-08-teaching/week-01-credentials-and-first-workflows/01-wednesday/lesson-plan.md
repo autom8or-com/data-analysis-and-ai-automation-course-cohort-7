@@ -10,12 +10,13 @@
 
 ## Pre-Session Checklist
 
-- [ ] Students received the PORA n8n address, its root domain and `resources/google-oauth-setup-guide.md` a week ago
+- [ ] Students received a week ago: the PORA n8n address (<https://pora.aiautom8or.com>) and the setup guide (<https://learn.aiautom8or.com/credentials-setup>)
 - [ ] Every student has accepted the n8n invite, set up their own Google OAuth app (Sheets + Gmail credentials say **Account connected**) and topped up OpenRouter with $10 (below $10 the free models stop at 50 requests a day)
 - [ ] Ask in the cohort chat the day before: who is stuck on Google setup? Pair each with a finished classmate for the lab's first 10 minutes
 - [ ] Your own OAuth app connected on the PORA instance, for the live demo
 - [ ] Instructor fallback OpenRouter key ready, with a low credit limit
-- [ ] Slides: `slides/deck.html` (or the Phase 3 Streamlit app → Week 1 → Wednesday)
+- [ ] Everyone's credentials follow the naming rule: **Credential name - Student's full name** (e.g. `Gmail - Ada Obi`)
+- [ ] Slides: <https://learn.aiautom8or.com> → Week 1 → Wednesday (or `slides/deck.html` offline)
 - [ ] Demo workflow imported: `lecture-materials/workflows/w01-wed-demo-proof-of-life.json`
 - [ ] Exercise file ready to share: `exercises/w01-wed-exercise-find-chat-id.json`
 

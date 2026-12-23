@@ -120,6 +120,32 @@ def session_page(idx: int):
     return page
 
 
+# (title, icon, url path, file) — students reach these from the "Set up" menu; the URLs are linked from the guides
+GUIDES = [("Credentials", ":material/key:", "credentials-setup", "credentials-setup-guide.md"),
+          ("Google sign-in", ":material/login:", "google-setup", "google-oauth-setup-guide.md")]
+
+
+def guide_page(file_name: str):
+    def page():
+        text = (PHASE_DIR / "resources" / file_name).read_text(encoding="utf-8")
+        _, mid, _ = st.columns([1, 5, 1])
+        with mid, st.container(key="guide"):
+            # the brand heading sizes suit hero text; a step-by-step guide needs reading sizes
+            st.markdown("<style>.st-key-guide h1{font-size:34px!important;line-height:1.15!important}"
+                        ".st-key-guide h2{font-size:23px!important;line-height:1.25!important}"
+                        ".st-key-guide h3{font-size:18px!important;line-height:1.3!important}"
+                        ".st-key-guide td code{white-space:normal;overflow-wrap:anywhere}"
+                        "@media(max-width:640px){.st-key-guide h1{font-size:27px!important}"
+                        ".st-key-guide h2{font-size:20px!important}"
+                        ".st-key-guide td,.st-key-guide th{padding:6px 8px!important;font-size:14px}"
+                        ".st-key-guide td a{overflow-wrap:anywhere}}</style>", unsafe_allow_html=True)
+            st.markdown(text.replace("$", "\\$"))  # an unescaped $ starts LaTeX in Streamlit
+            st.download_button("Download this guide", text, file_name=file_name, mime="text/markdown",
+                               icon=":material/download:")
+
+    return page
+
+
 def url_for(idx: int) -> str:
     week, day, _ = SESSIONS[idx]
     return f"w{week_number(week):02d}-{day[3:6]}"
@@ -137,6 +163,7 @@ def home():
     cta = f'<a class="primary" href="{url_for(first)}" target="_self">Start with Week 1 · {DAYS[SESSIONS[first][1]]} →</a>'
     if latest != first:
         cta += f'<a href="{url_for(latest)}" target="_self">Latest: Week {week_number(lw)} · {DAYS[ld]}</a>'
+    cta += '<a href="credentials-setup" target="_self">Set up your credentials</a>'
     hero = f"""<div class="pa-hero">
   <div class="pa-brandline">PORA Academy · Cohort 7 · <b>Phase 3</b> · AI Automation</div>
   <h1>Automate a real Nigerian business in eight weeks</h1>
@@ -218,7 +245,8 @@ if not SESSIONS:
     st.stop()
 
 PAGES = [st.Page(home, title="Course", icon=":material/home:", url_path="course", default=True)]
-nav_sections = {"": [PAGES[0]]}
+nav_sections = {"": [PAGES[0]],
+                "Set up": [st.Page(guide_page(f), title=t, icon=i, url_path=u) for t, i, u, f in GUIDES]}
 for i, (week, day, _) in enumerate(SESSIONS):
     pg = st.Page(session_page(i), title=DAYS[day], icon=":material/slideshow:", url_path=f"w{week_number(week):02d}-{day[3:6]}")
     PAGES.append(pg)
