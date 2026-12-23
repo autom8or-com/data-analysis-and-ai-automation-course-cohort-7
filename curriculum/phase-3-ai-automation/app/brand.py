@@ -111,7 +111,9 @@ h1,h2,h3,h4,h5{font-family:var(--display)!important;font-weight:400!important;co
 /* the deck sets its own iframe height; let Streamlit's fixed-height wrapper follow it */
 .stElementContainer:has(>iframe.stIFrame),.stElementContainer:has(>[data-testid="stIFrame"]){flex:0 0 auto!important;height:auto!important}
 [data-testid="stIFrame"]{display:block;scroll-margin-top:62px}
-.stDownloadButton button p{overflow-wrap:anywhere}
+/* Streamlit cuts button text with an ellipsis; file names must be readable in full */
+.stDownloadButton button [data-testid="stMarkdownContainer"],.stDownloadButton button p{white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere}
+.stDownloadButton button{height:auto!important}
 .pa-shead .pa-kicker{margin-bottom:2px}
 .pa-shead h2{font-family:var(--display)!important;font-size:30px!important;color:var(--ind)!important;margin:0!important;padding:0!important}
 @media (max-width:900px){.pa-weeks{grid-template-columns:1fr 1fr}.pa-case,.pa-how{grid-template-columns:1fr}.pa-hero h1{font-size:38px!important}}

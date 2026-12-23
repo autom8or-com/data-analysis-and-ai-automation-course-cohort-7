@@ -47,7 +47,7 @@ STRANDS = {"found": ("#2e3a67", "#2e3a67", "Foundations"), "market": ("#4597bc",
 sys.path.insert(0, str(PHASE_DIR / "tools" / "slides"))
 import data as workbook  # noqa: E402  (reference workbook figures, computed from the CSVs)
 
-st.set_page_config(page_title="PORA · Phase 3 AI Automation", page_icon=":material/slideshow:", layout="wide")
+st.set_page_config(page_title="PORA · Phase 3 AI Automation", page_icon=str(Path(__file__).with_name("favicon.png")), layout="wide")
 brand.apply()
 
 

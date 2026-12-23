@@ -9,6 +9,8 @@ diagram-design rules (orthogonal connectors, masked labels, ≤2 focal marks).
 Content lives in content/<session>.py; build.py renders one HTML file per session.
 """
 import os
+from pathlib import Path
+from urllib.parse import quote
 from html import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +32,9 @@ TEXT = "'Manrope', system-ui, sans-serif"
 MONO = "'Space Mono', ui-monospace, monospace"
 SPECTRUM = f"linear-gradient(110deg,{INDIGO} 0%,{SKY} 38%,{GREEN} 70%,{GOLD} 100%)"
 
+# same mark as app/favicon.png, inlined so a downloaded deck keeps it
+FAVICON = '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' + quote(
+    (Path(__file__).with_name("favicon.svg")).read_text(encoding="utf-8").strip()) + '">'
 FONTS = ('<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800'
          '&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">')
 
@@ -322,7 +327,7 @@ def render(meta, slides):
         stages.append(body)
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(meta["title"])}</title>'
-            f'{FONTS}<style>{CSS}</style></head><body><div class="viewport"><div class="stage">{"".join(stages)}</div></div>'
+            f'{FAVICON}{FONTS}<style>{CSS}</style></head><body><div class="viewport"><div class="stage">{"".join(stages)}</div></div>'
             f'<div class="bar"><button id="prev" aria-label="Previous slide">◀ Prev</button><span id="count"></span>'
             f'<button id="next" aria-label="Next slide">Next ▶</button><span class="sep"></span>'
             f'<button id="fs" title="F">Full screen<span class="glyph"> ⛶</span></button><button id="print">Print / PDF</button>'
