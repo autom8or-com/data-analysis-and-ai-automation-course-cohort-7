@@ -318,7 +318,7 @@ def folder_tree():
     for i, (name, sub, kind) in enumerate(rows):
         c.node(30, 56 + i * 60, 290, 46, name, sub, kind=kind, name_size=13)
     c.node(30, 236, 290, 46, "Week 04, 05 …", "add each one as the week starts", kind="ghost", name_size=12)
-    c.node(30, 314, 290, 58, "Shared", "workflows every week reuses, like your bot", "SHARED", "store", name_size=13)
+    c.node(30, 314, 290, 58, "Shared", "reused workflows, like your bot", "EVERY WEEK", "store", name_size=13)
     # what Week 01 holds
     c.rect(380, 30, 390, 30 + 34 * len(WEEK1_NAMES) + 10, WHITE, "#c1c7dd", rx=10, layer="nodes")
     c.text(396, 52, f"INSIDE WEEK 01 · {len(WEEK1_NAMES)} WORKFLOWS", 9.5, INK_600, MONO, 700, layer="nodes", ls="0.12em")
