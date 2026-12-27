@@ -35,6 +35,8 @@
      - *Instructor note:* publish the PORA n8n **root domain** to students before the pre-course week — they add it under **Branding → Authorized domains**.
    - **OpenRouter (API key)**: create a key in the OpenRouter dashboard → set a credit limit on the key → add as an OpenRouter credential in n8n
    - **Telegram (bot token)**: open @BotFather → `/newbot` → copy the token → add as a Telegram credential. One bot per student — a bot can only deliver messages to one webhook.
+   - **Folders first (5 min)**: before importing anything, each student creates a course folder `Pora-Cohort7-Phase3-Automation` in their Personal space, a `Week 01` folder inside it (one more folder each week as it starts) and a `Shared` folder for workflows every week reuses, like their bot. They import today's files inside `Week 01`. Every workflow name follows **Week Day · Role · What it does** (e.g. `W01 Wed · Exercise · Find my Telegram chat ID`; role is Demo, Exercise or Homework), so students name their homework the same way. Already imported? Workflow ⋯ menu → Move.
+     - *Instructor note:* your own n8n uses the same layout, so show it on screen: `Week 01` to `Week 07` folders plus a shared folder for the bot, homework and quiz workflows.
    - **Proof-of-life workflow**: Manual Trigger → OpenRouter (via Basic LLM Chain: "Say hello to Ready Delight in Pidgin") → Telegram (send result to yourself) → Gmail (send same text to yourself)
 
 **Live Demo:**
@@ -45,6 +47,7 @@
 **Student Practice:**
 - Complete the credentials lab and the proof-of-life workflow
 - Find your Telegram chat ID from the Telegram Trigger's test output and save it in a note
+- Put today's workflows in your `Week 01` folder, inside your course folder
 
 **Wednesday Practice Questions:**
 1. A classmate posts a screenshot of their node with an API key visible. What do they do now, in order?

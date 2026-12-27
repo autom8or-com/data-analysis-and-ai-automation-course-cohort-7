@@ -7,6 +7,18 @@ from deck import (AMBER_600, DANGER, EMERALD_800, INDIGO, INK_600, INK_700, MONO
                   aside, md)
 from draw import Canvas
 
+import glob
+import json
+import os
+
+# the Week 1 files students import (solutions are gitignored and never listed)
+_WEEK = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
+                                      "weeks-01-08-teaching", "week-01-*")))[0]
+WEEK1_FILES = sorted(glob.glob(os.path.join(_WEEK, "*", "lecture-materials", "workflows", "*.json"))
+                     + glob.glob(os.path.join(_WEEK, "*", "exercises", "*.json")),
+                     key=lambda f: (not os.path.basename(f).startswith("w01-wed"), os.path.basename(f)))
+WEEK1_NAMES = [json.load(open(f, encoding="utf-8"))["name"] for f in WEEK1_FILES]
+
 META = {
     "title": "Week 1 · Wednesday — Credentials lab",
     "brand": "PORA Academy · <b>Phase 3</b> · AI Automation",
@@ -294,6 +306,42 @@ def done_board():
     return f'<div class="tiles fill" style="grid-template-columns:repeat(3,1fr)">{cells}</div>'
 
 
+# ── 8 · folders: one per week, one shared ──────────────────────────────────
+def folder_tree():
+    c = Canvas("w01-wed-folders", "One course folder, one folder per week, one shared folder",
+               "Folder tree in n8n: a Pora-Cohort7-Phase3-Automation folder holds Week 01, Week 02 and Week 03 folders, more week folders added as each week starts, and a Shared folder; Week 01 opens to this week's demo and exercise workflows, and a workflow name is split into week, day, role and what it does.",
+               780, 440)
+    c.zone(10, 30, 330, 366, "Pora-Cohort7-Phase3-Automation")
+    c.path([(320, 79), (378, 79)], "accent")
+    rows = [("Week 01", "today's workflows", "focal"), ("Week 02", "AI content", "step"),
+            ("Week 03", "marketing and leads", "step")]
+    for i, (name, sub, kind) in enumerate(rows):
+        c.node(30, 56 + i * 60, 290, 46, name, sub, kind=kind, name_size=13)
+    c.node(30, 236, 290, 46, "Week 04, 05 …", "add each one as the week starts", kind="ghost", name_size=12)
+    c.node(30, 314, 290, 58, "Shared", "reused workflows, like your bot", "EVERY WEEK", "store", name_size=13)
+    # what Week 01 holds
+    c.rect(380, 30, 390, 30 + 34 * len(WEEK1_NAMES) + 10, WHITE, "#c1c7dd", rx=10, layer="nodes")
+    c.text(396, 52, f"INSIDE WEEK 01 · {len(WEEK1_NAMES)} WORKFLOWS", 9.5, INK_600, MONO, 700, layer="nodes", ls="0.12em")
+    for i, n in enumerate(WEEK1_NAMES):
+        y = 64 + i * 34
+        c.rect(394, y, 362, 26, WHITE, "#d7dae1", rx=6, layer="nodes")
+        c.text(406, y + 17, n, 10.5, INDIGO, MONO, layer="nodes")
+    # the naming pattern
+    c.zone(380, 238, 390, 158, "Name pattern", tone="link")
+    c.text(396, 268, "W01 Wed · Exercise · Find my Telegram chat ID", 11.5, INDIGO, MONO, 700)
+    parts = [("W01", "WEEK", 50), ("Wed", "DAY", 50), ("Exercise", "ROLE", 72), ("Find my Telegram chat ID", "WHAT IT DOES", 178)]
+    x = 396
+    for name, tag, w in parts:
+        c.node(x, 284, w, 54, name, "", tag, "brand", name_size=11.5)
+        x += w + 4
+    c.text(396, 364, "Role: Demo, Exercise or Homework.", 11, INK_600, TEXT)
+    c.text(396, 382, "Same pattern in every week's folder.", 11, INK_600, TEXT)
+    c.legend([("focal", "this week"), ("step", "week folder"), ("store", "shared folder"),
+              ("box-#ffffff-#d7dae1", "workflow"), ("brand", "name part")], y=424)
+    c.h = 440
+    return c.render()
+
+
 # ── 9 · error triage tree ──────────────────────────────────────────────────
 def triage_tree():
     c = Canvas("w01-wed-triage", "Which node turned red, and what to do",
@@ -419,6 +467,18 @@ SLIDES = [
                             ["Node text field", "Yes — in plain text ✕"], ["Screenshot / chat", "Yes, if visible ✕"]]),
                     note=("Shared instance", "The instructor is admin on our n8n. On a client's system, the client owns the instance and the keys.")),
      "source": "n8n credential storage · exported workflow JSON (Week 1 files)"},
+
+    {"sec": "lab", "kind": "figure", "kicker": "The lab · folders first", "title": "Give every week its own folder before you import anything",
+     "lede": "Every week adds new workflows to your n8n. One course folder, a folder per week and a shared folder keep them easy to find, and the name tells you what each one is.",
+     "figure": folder_tree(),
+     "aside": aside(callout="When something breaks in Week 5, you know where to look.",
+                    steps=["In n8n, open **Personal** → **Create folder**: `Pora-Cohort7-Phase3-Automation`.",
+                           "Inside it, create `Week 01`; add the next week's folder when that week starts.",
+                           "Add a `Shared` folder for workflows every week reuses, like your bot.",
+                           "Open `Week 01` → **Create workflow** → **⋯ Import from File**, so each file lands there.",
+                           "Name your own builds the same way: `W01 Thu · Homework · …`."],
+                    note=("Already imported?", "Open the workflow's **⋯** menu → **Move** and pick its week's folder.")),
+     "source": "Instructor's n8n: the same folders, with Week 1's workflows in Week 01 · names from the Week 1 workflow files"},
 
     {"sec": "lab", "kind": "figure", "kicker": "The lab · proof of life", "title": "One run tests every credential, in order",
      "lede": "The demo calls three services in a row. If a credential is wrong, the run stops at that hop with a recognisable error.",

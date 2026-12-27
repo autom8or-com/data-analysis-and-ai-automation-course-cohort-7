@@ -14,7 +14,7 @@
 - [ ] Slides: `slides/deck.html` (or the Phase 3 Streamlit app → Week 1 → Thursday)
 - [ ] Demo workflow imported: `lecture-materials/workflows/w01-thu-demo-morning-stock-report.json`, pointed at the workbook
 - [ ] Starter ready to share: `exercises/w01-thu-exercise-low-stock-report-starter.json`
-- [ ] Homework text ready (slide 12)
+- [ ] Homework text ready (slide 10)
 
 ---
 

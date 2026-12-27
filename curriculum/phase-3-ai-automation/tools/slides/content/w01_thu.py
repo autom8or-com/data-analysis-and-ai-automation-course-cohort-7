@@ -401,7 +401,7 @@ SLIDES = [
      "lede": "Each row is a workflow; the green cells are the tabs it must read. Workflow 3 is your first join between tabs.",
      "figure": homework_map(),
      "aside": aside(steps=["Complete all six tabs to the minimum row counts.",
-                           "Build the three workflows with the credentials you made on Wednesday.",
+                           "Build the three workflows in your `Week 01` folder, named `W01 Thu · Homework · …`.",
                            "Export each workflow's JSON.",
                            "Commit to a GitHub repo `ready-delight-automation` with a README and one screenshot per workflow.",
                            "Share your workbook view-only with the instructor."],
