@@ -57,7 +57,7 @@ By the end of this session, students will be able to:
 | `exercises/l01-exercise-find-chat-id.json` | Student starter: Telegram trigger + empty fields | — |
 | `solutions/w01-wed-solution-find-chat-id.json` | Instructor-only (gitignored) | `L01 · Solution · Find my Telegram chat ID` |
 
-Students import each file inside their `Module 01` folder (Create workflow → ⋯ Import from File); the names already follow the pattern **Lesson · Role · What it does**. All exported JSON has credentials stripped. After import, attach credentials to every node that needs one, and replace `YOUR_TELEGRAM_CHAT_ID` / `YOUR_GMAIL_ADDRESS`.
+Students import each file inside their `Module 01` folder (Create workflow → ⋯ Import JSON); the names already follow the pattern **Lesson · Role · What it does**. All exported JSON has credentials stripped. After import, attach credentials to every node that needs one, and replace `YOUR_TELEGRAM_CHAT_ID` / `YOUR_GMAIL_ADDRESS`.
 
 ---
 

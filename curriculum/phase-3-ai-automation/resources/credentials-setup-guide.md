@@ -52,8 +52,8 @@ This is the longest one, so do it before class. Follow the
 ## 3. OpenRouter: the AI models (about 5 minutes)
 1. Sign up at [openrouter.ai](https://openrouter.ai) and add **$10** of credit. Below $10, the free models
    stop at 50 requests a day.
-2. Open **Keys**, then create a key. Name it `pora-n8n` and set a **credit limit** on it, so a mistake
-   can't spend everything.
+2. Open **Keys → New key**. Name it `pora-n8n`. For **Expiration**, choose 90 days. For the
+   **credit limit**, choose **Custom amount** and type `5`, so a mistake can't spend everything.
 3. Copy the key now. OpenRouter shows it only once.
 4. In n8n: **Credentials → Add credential → OpenRouter**, paste it into **API Key**.
 5. Name it `OpenRouter - Your Name` and save.
@@ -88,7 +88,8 @@ This is the longest one, so do it before class. Follow the
   them, so remember that before you publish a workflow file.
 - **If a key leaks:** cancel it where you made it (OpenRouter **Keys**, or BotFather `/revoke`), create a new
   one, and paste it into the same n8n credential. Every workflow using it recovers.
-- Google sign-ins expire every 7 days. Open the credential and reconnect before your first lesson of every week.
+- Google sign-ins expire every 7 days. Open the credential, click **Switch account** and choose the same Gmail
+  before your first lesson of every week.
 
 ## Ready for Lesson 1?
 - [ ] I can log in at pora.aiautom8or.com

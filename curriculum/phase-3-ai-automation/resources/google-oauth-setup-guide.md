@@ -50,10 +50,11 @@ Sheets and Docs each need their **own** API — enabling Drive alone is not enou
 ### Step 4 — Create the OAuth client
 1. Open PORA n8n in another tab → **Credentials → Add credential → Google Sheets OAuth2 API**.
    Copy the **OAuth Redirect URL** shown at the top. Leave this tab open.
-2. Back in Google: **APIs & Services → Credentials → + Create credentials → OAuth client ID**.
+2. Back in Google, in the left menu: **Clients → Create client**.
 3. **Application type:** **Web application**. **Name:** `n8n`.
 4. **Authorized redirect URIs → Add URI** → paste the n8n **OAuth Redirect URL**.
    It must be exactly `https://pora.aiautom8or.com/rest/oauth2-credential/callback`.
+   Leave the box about an AI-powered agent empty.
 5. **Create.** Google shows your **Client ID** and **Client secret**.
    Copy both into a private note now — Google may not show the secret again — and **never** into a Sheet, a chat or GitHub.
 
@@ -76,7 +77,7 @@ Sheets and Docs each need their **own** API — enabling Drive alone is not enou
 | "Access blocked: … has not completed the Google verification process" | You are not a test user on your own app | Step 3.6 — add your Gmail under **Audience → Test users** |
 | `invalid_client` | Client ID or secret pasted wrong | Copy the Client ID again from **Credentials → your OAuth client**; if you no longer have the secret, add a new secret there and delete the old one |
 | "Google Sheets API has not been used in project … or it is disabled" | The API isn't enabled in this project | Step 2 — enable it, wait a minute, try again |
-| Worked last week, now `401` / `invalid_grant` | Testing-mode sign-ins expire after 7 days | Open the credential in n8n → **Reconnect**. We do this before the first lesson of every week |
+| Worked last week, now `401` / `invalid_grant` | Testing-mode sign-ins expire after 7 days | Open the credential in n8n → **Switch account** → choose the same Gmail. We do this before the first lesson of every week |
 | You are in the wrong project | The top-bar project isn't `ready-delight-n8n` | Switch project, then redo the step |
 
 **Bring to Lesson 1:** the Google Sheets credential saying **Account connected**. If you are stuck, bring

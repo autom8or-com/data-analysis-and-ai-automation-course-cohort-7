@@ -99,7 +99,7 @@ def file_buttons(files: list, heading: str):
     if not files:
         return
     st.markdown(f"##### {heading}")
-    st.caption("In n8n: **Workflows → Import from file**, then attach your own credentials to every node that needs one.")
+    st.caption("In n8n: **Create workflow → ⋯ → Import JSON**, then attach your own credentials to every node that needs one.")
     cols = st.columns(len(files))
     for col, (f, kind) in zip(cols, files):
         col.download_button(f"{kind} · {f.stem}", f.read_bytes(), file_name=f.name, mime="application/json",
@@ -254,7 +254,7 @@ def home():
     <p>Open a lesson from the module menu. Use <b>Full screen</b> under the slide or press <b>F</b>; arrow keys move between slides.
     <b>Print / PDF</b> gives one slide per page.</p></div>
   <div class="pa-card" style="--c:#008751"><div class="pa-step">2</div><div class="t" style="font-size:20px;margin-top:12px">Import the workflows</div>
-    <p>Each lesson page lists its demo and exercise files. In n8n: <b>Workflows → Import from file</b>, then attach
+    <p>Each lesson page lists its demo and exercise files. In n8n: <b>Create workflow → ⋯ → Import JSON</b>, then attach
     <b>your own</b> credentials to every node — files never carry secrets.</p></div>
   <div class="pa-card" style="--c:#4597bc"><div class="pa-step">3</div><div class="t" style="font-size:20px;margin-top:12px">Build and commit</div>
     <p>Homework is set in the second lesson of a module and due on the date given to your class. Export each working workflow and commit it to your

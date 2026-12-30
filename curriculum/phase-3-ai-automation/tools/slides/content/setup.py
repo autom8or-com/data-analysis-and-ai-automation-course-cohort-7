@@ -210,7 +210,7 @@ SLIDES = [
     {"sec": "home", "kind": "figure", "kicker": "Folders in n8n", "title": "Give every module its own folder",
      "lede": "One course folder, one folder for each module, and one shared folder. The name tells you what each workflow is.",
      "figure": folder_tree(),
-     "aside": aside(steps=["Open **Personal**, then **Create folder**: `Pora-Cohort7-Phase3-Automation`.",
+     "aside": aside(steps=["Open **Personal**, click **⋯**, then **Create folder inside**: `Pora-Cohort7-Phase3-Automation`.",
                            "Inside it, create `Module 01`.", "Create `Shared` beside it.",
                            "Add the next module's folder when that module starts."],
                     note=("Name pattern", "`L01` is the lesson, then the role, then what it does.")),
