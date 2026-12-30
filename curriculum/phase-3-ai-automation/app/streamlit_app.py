@@ -87,6 +87,45 @@ def deck_title(html: str) -> str:
 
 
 SESSIONS = discover()
+SETUP_DECK = PHASE_DIR / "resources" / "setup" / "slides" / "deck.html"
+
+
+def lesson_files(session_dir: Path) -> list:
+    return [(f, "Demo") for f in sorted((session_dir / "lecture-materials" / "workflows").glob("*.json"))] + \
+           [(f, "Exercise") for f in sorted((session_dir / "exercises").glob("*.json"))]
+
+
+def file_buttons(files: list, heading: str):
+    if not files:
+        return
+    st.markdown(f"##### {heading}")
+    st.caption("In n8n: **Workflows → Import from file**, then attach your own credentials to every node that needs one.")
+    cols = st.columns(len(files))
+    for col, (f, kind) in zip(cols, files):
+        col.download_button(f"{kind} · {f.stem}", f.read_bytes(), file_name=f.name, mime="application/json",
+                            icon=":material/account_tree:", key=str(f), use_container_width=True)
+
+
+def deck_head(html: str, fallback: str, download_name: str):
+    """Title, how to move, the download button and the deck itself."""
+    title = deck_title(html) or fallback
+    head, _, topic = title.partition(" — ")
+    st.markdown(f'<div class="pa-shead"><div class="pa-kicker">{escape(head)}</div><h2>{escape(topic or head)}</h2>'
+                f'<div class="pa-rule"></div></div>', unsafe_allow_html=True)
+    left, right = st.columns([3, 1.2])
+    with left:
+        st.caption("Move with **Prev** and **Next**, the arrow keys, or a swipe on a phone. "
+                   "To present, use **Full screen ⛶** under the slide, or click the slide and press **F**.")
+    with right:
+        st.download_button("Download deck", html, file_name=download_name, mime="text/html",
+                           icon=":material/download:", use_container_width=True)
+    components.html(html, height=680, scrolling=False)  # starting height; the deck then sizes its own frame
+
+
+def setup_page():
+    deck_head(SETUP_DECK.read_text(encoding="utf-8"), "Setup", "pora-phase3-setup.html")
+    first = [w for w, d, _ in SESSIONS if week_number(w) == 1 and d == DAYS[0]]
+    file_buttons(lesson_files(WEEKS_DIR / first[0] / DAYS[0]) if first else [], "Workflow files for setup")
 
 
 def session_page(idx: int):
@@ -94,29 +133,8 @@ def session_page(idx: int):
 
     def page():
         html = deck.read_text(encoding="utf-8")
-        title = deck_title(html) or f"{week_label(week)} — {lesson_label(week, day)}"
-        head, _, topic = title.partition(" — ")
-        st.markdown(f'<div class="pa-shead"><div class="pa-kicker">{escape(head)}</div><h2>{escape(topic or head)}</h2>'
-                    f'<div class="pa-rule"></div></div>', unsafe_allow_html=True)
-        left, right = st.columns([3, 1.2])
-        with left:
-            st.caption("Move with **Prev** and **Next**, the arrow keys, or a swipe on a phone. "
-                       "To present, use **Full screen ⛶** under the slide, or click the slide and press **F**.")
-        with right:
-            st.download_button("Download deck", html, file_name=f"pora-phase3-lesson-{lesson_number(week, day):02d}.html", mime="text/html",
-                               icon=":material/download:", use_container_width=True)
-        components.html(html, height=680, scrolling=False)  # starting height; the deck then sizes its own frame
-
-        session_dir = WEEKS_DIR / week / day
-        files = [(f, "Demo") for f in sorted((session_dir / "lecture-materials" / "workflows").glob("*.json"))] + \
-                [(f, "Exercise") for f in sorted((session_dir / "exercises").glob("*.json"))]
-        if files:
-            st.markdown("##### Workflow files for this lesson")
-            st.caption("In n8n: **Workflows → Import from file**, then attach your own credentials to every node that needs one.")
-            cols = st.columns(len(files))
-            for col, (f, kind) in zip(cols, files):
-                col.download_button(f"{kind} · {f.stem}", f.read_bytes(), file_name=f.name, mime="application/json",
-                                    icon=":material/account_tree:", key=str(f), use_container_width=True)
+        deck_head(html, f"{week_label(week)} — {lesson_label(week, day)}", f"pora-phase3-lesson-{lesson_number(week, day):02d}.html")
+        file_buttons(lesson_files(WEEKS_DIR / week / day), "Workflow files for this lesson")
 
         prev_col, _, next_col = st.columns([1, 2, 1])
         if idx > 0:
@@ -256,6 +274,8 @@ if not SESSIONS:
 PAGES = [st.Page(home, title="Course", icon=":material/home:", url_path="course", default=True)]
 nav_sections = {"": [PAGES[0]],
                 "Set up": [st.Page(guide_page(f), title=t, icon=i, url_path=u) for t, i, u, f in GUIDES]}
+if SETUP_DECK.exists():
+    nav_sections["Set up"].insert(0, st.Page(setup_page, title="Setup slides", icon=":material/slideshow:", url_path="setup-slides"))
 for i, (week, day, _) in enumerate(SESSIONS):
     pg = st.Page(session_page(i), title=lesson_label(week, day), icon=":material/slideshow:", url_path=f"w{week_number(week):02d}-{day[3:6]}")
     PAGES.append(pg)

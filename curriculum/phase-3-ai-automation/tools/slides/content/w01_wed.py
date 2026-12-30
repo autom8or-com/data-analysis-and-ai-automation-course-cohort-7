@@ -405,7 +405,7 @@ def practice_board():
 SLIDES = [
     {"sec": "brief", "kind": "cover", "kicker": "Module 01 · Lesson 1",
      "title": "Credentials first, then everything else",
-     "lede": "Today every student connects Google, OpenRouter and Telegram to n8n, and proves all four credentials work with one small workflow.",
+     "lede": "Today every student connects Google, OpenRouter and Telegram to n8n, then proves OpenRouter, Telegram and Gmail work with one small workflow.",
      "facts": [("90 min", "session"), ("4", "credentials"), ("3", "providers"), ("1", "proof-of-life run")]},
 
     {"sec": "brief", "kind": "figure", "kicker": "The brief · Ready Delight Foods", "title": "One person runs five jobs — the course takes them off, one module at a time",
@@ -480,11 +480,11 @@ SLIDES = [
                     note=("Already imported?", "Open the workflow's **⋯** menu → **Move** and pick its module's folder.")),
      "source": "Course folder layout · names from the Module 1 workflow files"},
 
-    {"sec": "lab", "kind": "figure", "kicker": "The lab · proof of life", "title": "One run tests every credential, in order",
-     "lede": "The demo calls three services in a row. If a credential is wrong, the run stops at that hop with a recognisable error.",
+    {"sec": "lab", "kind": "figure", "kicker": "The lab · proof of life", "title": "One run tests three credentials, in order",
+     "lede": "The demo calls three services in a row. If a credential is wrong, the run stops at that hop with a recognisable error. Lesson 2 tests Google Sheets.",
      "figure": proof_trace(),
      "aside": aside(steps=["Import `l01-demo-proof-of-life.json`.",
-                           "Attach your four credentials; set your chat ID and Gmail.",
+                           "Attach your OpenRouter, Telegram and Gmail credentials; set your chat ID and Gmail address.",
                            "Click **Execute workflow**.",
                            "Red node? Match it to the red chip under that hop.",
                            "Both messages arrive → you are done."],
