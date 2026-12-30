@@ -181,7 +181,7 @@ SLIDES = [
      "figure": four_logins(),
      "aside": aside(callout="Keys go into n8n credentials, and nowhere else.",
                     steps=["Log in to `pora.aiautom8or.com`.", "Open Google Cloud console, OpenRouter and Telegram.",
-                           "Name each credential like this: `Gmail - Your Full Name`.",
+                           "Name each one: `Gmail - Your Name`.",
                            "Put one space on each side of the hyphen."],
                     note=("Never", "Put a key in a Sheet, a chat, a screenshot or GitHub."))},
 
@@ -244,7 +244,7 @@ SLIDES = [
     {"sec": "run", "kind": "figure", "kicker": "First test run · expected outcome", "title": "One run tests three of your credentials",
      "lede": "OpenRouter, then Telegram, then Gmail. If one is wrong, the run stops there. You test Google Sheets in Lesson 2.",
      "figure": proof_trace(),
-     "aside": aside(steps=["Import `l01-demo-proof-of-life.json` into `Module 01`.",
+     "aside": aside(steps=["Import `l01-demo-proof-of-life.json`.",
                            "Set each node: your credential, your chat ID, your email address.", "Click **Execute workflow**.",
                            "Red node? Match it to the red label at that stop.", "Two messages arrive, so you are done."],
                     note=("Your proof", "Post a screenshot of the Telegram message in the class group.")),
