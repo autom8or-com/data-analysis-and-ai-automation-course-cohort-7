@@ -1,7 +1,7 @@
 # Week 1: Credentials, the Workbook & First Workflows
 
 
-### Session 1 (Wed): Business Brief + Credentials Lab
+### Lesson 1: Business Brief + Credentials Lab
 
 **Learning Objectives:**
 - Identify Ready Delight's highest-value automation opportunities
@@ -13,7 +13,7 @@
    - Current state: the CEO does everything by hand — buying, prepping, packaging, marketing, selling
    - Pain points: no customer list, no order visibility, no follow-up, stock-outs discovered too late
    - Automation opportunities ranked by impact: orders → follow-up → inventory → content → reporting
-   - The 8-week map: each week automates one more part of the business
+   - The 8-module map: each module automates one more part of the business
 
 2. **n8n Tour** (15 min)
    - Workflows, nodes, triggers; the canvas; executions history
@@ -31,12 +31,12 @@
 4. **Credentials Lab** (40 min) — every student, live, one at a time:
    - **Google (OAuth2) — check, don't build** (first 10 min): students set up their own Google OAuth app before class (pre-course guide). Walk the five steps on screen — project → enable APIs → consent screen in Testing with yourself as test user → web OAuth client with n8n's OAuth Redirect URL → paste Client ID and secret into n8n, Sign in with Google. Then everyone opens their Sheets and Gmail credentials and confirms **Account connected**. Anyone stuck pairs with a finished neighbour using the guide's error table; most fixes are `redirect_uri_mismatch` (redirect URL not pasted exactly) or "Access blocked" (forgot to add themselves as a test user).
      - *Instructor note:* each student's client lives in **their own** Google Cloud project, so there is no test-user list for the instructor to manage, no 100-user cap, and no Google quota shared across the cohort. One OAuth client serves all of a student's Google credentials (Sheets, Gmail, and later Drive and Docs).
-     - *Instructor note:* each app stays in **Testing** publishing status, so Google sign-ins **expire after 7 days**. Students reconnect Google credentials at the start of each Wednesday session (1 minute).
-     - *Instructor note:* publish the PORA n8n **root domain** to students before the pre-course week — they add it under **Branding → Authorized domains**.
+     - *Instructor note:* each app stays in **Testing** publishing status, so Google sign-ins **expire after 7 days**. Students reconnect Google credentials before their first lesson of every week (1 minute).
+     - *Instructor note:* publish the PORA n8n **root domain** to students before course setup — they add it under **Branding → Authorized domains**.
    - **OpenRouter (API key)**: create a key in the OpenRouter dashboard → set a credit limit on the key → add as an OpenRouter credential in n8n
    - **Telegram (bot token)**: open @BotFather → `/newbot` → copy the token → add as a Telegram credential. One bot per student — a bot can only deliver messages to one webhook.
-   - **Folders first (5 min)**: before importing anything, each student creates a course folder `Pora-Cohort7-Phase3-Automation` in their Personal space, a `Week 01` folder inside it (one more folder each week as it starts) and a `Shared` folder for workflows every week reuses, like their bot. They import today's files inside `Week 01`. Every workflow name follows **Week Day · Role · What it does** (e.g. `W01 Wed · Exercise · Find my Telegram chat ID`; role is Demo, Exercise or Homework), so students name their homework the same way. Already imported? Workflow ⋯ menu → Move.
-     - *Instructor note:* your own n8n uses the same layout, so show it on screen: `Week 01` to `Week 07` folders plus a shared folder for the bot, homework and quiz workflows.
+   - **Folders first (5 min)**: before importing anything, each student creates a course folder `Pora-Cohort7-Phase3-Automation` in their Personal space, a `Module 01` folder inside it (one more folder as each module starts) and a `Shared` folder for workflows every module reuses, like their bot. They import today's files inside `Module 01`. Every workflow name follows **Lesson · Role · What it does** (e.g. `L01 · Exercise · Find my Telegram chat ID`; role is Demo, Exercise or Homework), so students name their homework the same way. Already imported? Workflow ⋯ menu → Move.
+     - *Instructor note:* show the same layout on your own n8n: `Module 01` to `Module 07` folders plus a shared folder for the bot, homework and quiz workflows.
    - **Proof-of-life workflow**: Manual Trigger → OpenRouter (via Basic LLM Chain: "Say hello to Ready Delight in Pidgin") → Telegram (send result to yourself) → Gmail (send same text to yourself)
 
 **Live Demo:**
@@ -47,16 +47,16 @@
 **Student Practice:**
 - Complete the credentials lab and the proof-of-life workflow
 - Find your Telegram chat ID from the Telegram Trigger's test output and save it in a note
-- Put today's workflows in your `Week 01` folder, inside your course folder
+- Put today's workflows in your `Module 01` folder, inside your course folder
 
-**Wednesday Practice Questions:**
+**Lesson 1 Practice Questions:**
 1. A classmate posts a screenshot of their node with an API key visible. What do they do now, in order?
 2. Why does the Google consent screen ask about Sheets and Gmail separately?
 3. Where would a workflow's secrets end up if you typed the key into an HTTP Request header field instead of using a credential?
 
 ---
 
-### Session 2 (Thu): Building the Workbook + First Real Workflows
+### Lesson 2: Building the Workbook + First Real Workflows
 
 **Learning Objectives:**
 - Build the Ready Delight workbook as a relational dataset in Google Sheets
@@ -64,7 +64,7 @@
 - Schedule a workflow and send a formatted email
 
 **Content:**
-1. **Weekly ritual: reconnect Google credentials** (2 min, every Wednesday from Week 2 — demonstrated today)
+1. **Weekly ritual: reconnect Google credentials** (2 min, before the first lesson of every week — demonstrated today)
 
 2. **The Workbook as a Database** (20 min)
    - Create the six tabs and headers from the table above
@@ -93,7 +93,7 @@
 **Student Practice:**
 - Change the report to list only products below reorder level, with a "✅ All stock healthy" message when none are
 
-**Homework (1 week):**
+**Homework 1 (due on the date given to your class):**
 - Complete the workbook: Products (≥10), Customers (≥20, Lagos zones, Nigerian phone numbers), Orders (≥15) with Order_Items, Suppliers (≥5), Inventory_Log (≥10)
 - Build 3 workflows:
   1. Daily 8 AM email: yesterday's orders and total revenue

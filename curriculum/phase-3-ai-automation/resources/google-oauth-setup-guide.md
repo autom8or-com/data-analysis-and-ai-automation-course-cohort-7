@@ -1,5 +1,5 @@
 # Set up your own Google OAuth app for n8n
-## Phase 3 · AI Automation · do this before Week 1
+## Phase 3 · AI Automation · do this before Lesson 1
 
 **Time:** about 25 minutes, once. **Cost:** free — no billing account needed.
 
@@ -9,7 +9,7 @@ Every student creates their **own** Google Cloud project and OAuth client. n8n u
 **Why your own, not a shared course app?** Google lets an unverified app that asks for Gmail and
 Sheets access have at most **100 users over the app's whole life**, and a cohort is bigger than that.
 An app with one user — you — never hits the limit. You also learn what an OAuth client really is,
-which is the point of Week 1.
+which is the point of Module 1.
 
 **Before you start**
 - You have accepted your **PORA n8n** invite and can log in.
@@ -32,8 +32,8 @@ which is the point of Week 1.
 |---|---|
 | Google Sheets API | your Ready Delight workbook |
 | Gmail API | sending reports and replies |
-| Google Drive API | invoices and files (Week 4) |
-| Google Docs API | the invoice template (Week 4) |
+| Google Drive API | invoices and files (Module 4) |
+| Google Docs API | the invoice template (Module 4) |
 
 Sheets and Docs each need their **own** API — enabling Drive alone is not enough.
 
@@ -64,7 +64,7 @@ Sheets and Docs each need their **own** API — enabling Drive alone is not enou
    Click **Continue**, tick the permissions, **Continue**.
 4. Name it `Google Sheets - Your Full Name` (for example `Google Sheets - Ada Obi`) → **Save**. You should see **Account connected**.
 5. Repeat **Add credential** for **Gmail OAuth2 API**, using the **same Client ID and secret**
-   (one OAuth client serves all your Google credentials). Name it `Gmail - Your Full Name`. Drive and Docs can wait until Week 4.
+   (one OAuth client serves all your Google credentials). Name it `Gmail - Your Full Name`. Drive and Docs can wait until Module 4.
 
 ---
 
@@ -76,10 +76,10 @@ Sheets and Docs each need their **own** API — enabling Drive alone is not enou
 | "Access blocked: … has not completed the Google verification process" | You are not a test user on your own app | Step 3.6 — add your Gmail under **Audience → Test users** |
 | `invalid_client` | Client ID or secret pasted wrong | Copy the Client ID again from **Credentials → your OAuth client**; if you no longer have the secret, add a new secret there and delete the old one |
 | "Google Sheets API has not been used in project … or it is disabled" | The API isn't enabled in this project | Step 2 — enable it, wait a minute, try again |
-| Worked last week, now `401` / `invalid_grant` | Testing-mode sign-ins expire after 7 days | Open the credential in n8n → **Reconnect**. We do this every Wednesday |
+| Worked last week, now `401` / `invalid_grant` | Testing-mode sign-ins expire after 7 days | Open the credential in n8n → **Reconnect**. We do this before the first lesson of every week |
 | You are in the wrong project | The top-bar project isn't `ready-delight-n8n` | Switch project, then redo the step |
 
-**Bring to Week 1:** the Google Sheets credential saying **Account connected**. If you are stuck, bring
+**Bring to Lesson 1:** the Google Sheets credential saying **Account connected**. If you are stuck, bring
 a screenshot of the exact error — the first 20 minutes of the lab are for fixing these.
 
 **Keep it safe:** your client secret lets someone impersonate your app. If it leaks, open the OAuth

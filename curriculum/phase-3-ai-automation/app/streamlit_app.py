@@ -1,6 +1,6 @@
 """PORA Academy — Phase 3 AI Automation: the class presentation app.
 
-Top navigation has one menu per released week, with Wednesday and Thursday
+Top navigation has one menu per released module, with its two lessons
 under it. Each session page is the presentation: the deck with its own
 Prev / Next / Full screen / Print bar, a download of the deck for offline use,
 and the session's workflow files. Full screen enlarges the deck's frame from
@@ -27,8 +27,8 @@ import brand
 APP_DIR = Path(__file__).resolve().parent
 PHASE_DIR = APP_DIR.parent
 WEEKS_DIR = PHASE_DIR / "weeks-01-08-teaching"
-DAYS = {"01-wednesday": "Wednesday", "02-thursday": "Thursday"}
-# The 8-week map (teaching-curriculum.md v2.0): title, what gets built, strand.
+DAYS = ("01-wednesday", "02-thursday")  # folder keys only: students see lesson numbers, never days
+# The 8-module map (teaching-curriculum.md v2.0): title, what gets built, strand.
 PLAN = [
     ("Credentials, the workbook & first workflows", "OAuth, API keys and bot tokens · Sheets as the database · a scheduled report", "found"),
     ("Workflow essentials + AI content", "IF, Switch, Merge · an error workflow · AI posts approved on Telegram", "found"),
@@ -58,7 +58,16 @@ def week_number(folder: str) -> int:
 def week_label(folder: str) -> str:
     m = re.match(r"week-(\d+)-(.*)", folder)
     words = m.group(2).replace("-", " ")
-    return f"Week {int(m.group(1))} · {words[0].upper()}{words[1:]}"
+    return f"Module {int(m.group(1))} · {words[0].upper()}{words[1:]}"
+
+
+def lesson_number(week: str, day: str) -> int:
+    """Two lessons per module: week-01/01-wednesday is Lesson 1, week-01/02-thursday is Lesson 2."""
+    return 2 * (week_number(week) - 1) + DAYS.index(day) + 1
+
+
+def lesson_label(week: str, day: str) -> str:
+    return f"Lesson {lesson_number(week, day)}"
 
 
 def discover() -> list:
@@ -85,7 +94,7 @@ def session_page(idx: int):
 
     def page():
         html = deck.read_text(encoding="utf-8")
-        title = deck_title(html) or f"{week_label(week)} — {DAYS[day]}"
+        title = deck_title(html) or f"{week_label(week)} — {lesson_label(week, day)}"
         head, _, topic = title.partition(" — ")
         st.markdown(f'<div class="pa-shead"><div class="pa-kicker">{escape(head)}</div><h2>{escape(topic or head)}</h2>'
                     f'<div class="pa-rule"></div></div>', unsafe_allow_html=True)
@@ -94,7 +103,7 @@ def session_page(idx: int):
             st.caption("Move with **Prev** and **Next**, the arrow keys, or a swipe on a phone. "
                        "To present, use **Full screen ⛶** under the slide, or click the slide and press **F**.")
         with right:
-            st.download_button("Download deck", html, file_name=f"pora-phase3-{week}-{day}.html", mime="text/html",
+            st.download_button("Download deck", html, file_name=f"pora-phase3-lesson-{lesson_number(week, day):02d}.html", mime="text/html",
                                icon=":material/download:", use_container_width=True)
         components.html(html, height=680, scrolling=False)  # starting height; the deck then sizes its own frame
 
@@ -102,7 +111,7 @@ def session_page(idx: int):
         files = [(f, "Demo") for f in sorted((session_dir / "lecture-materials" / "workflows").glob("*.json"))] + \
                 [(f, "Exercise") for f in sorted((session_dir / "exercises").glob("*.json"))]
         if files:
-            st.markdown("##### Workflow files for this session")
+            st.markdown("##### Workflow files for this lesson")
             st.caption("In n8n: **Workflows → Import from file**, then attach your own credentials to every node that needs one.")
             cols = st.columns(len(files))
             for col, (f, kind) in zip(cols, files):
@@ -112,10 +121,10 @@ def session_page(idx: int):
         prev_col, _, next_col = st.columns([1, 2, 1])
         if idx > 0:
             pw, pd, _ = SESSIONS[idx - 1]
-            prev_col.page_link(PAGES[idx], label=f"← {week_label(pw).split(' · ')[0]} · {DAYS[pd]}")
+            prev_col.page_link(PAGES[idx], label=f"← {lesson_label(pw, pd)}")
         if idx < len(SESSIONS) - 1:
             nw, nd, _ = SESSIONS[idx + 1]
-            next_col.page_link(PAGES[idx + 2], label=f"{week_label(nw).split(' · ')[0]} · {DAYS[nd]} →")
+            next_col.page_link(PAGES[idx + 2], label=f"{lesson_label(nw, nd)} →")
 
     return page
 
@@ -153,36 +162,36 @@ def url_for(idx: int) -> str:
 
 def topic(idx: int) -> str:
     title = deck_title(SESSIONS[idx][2].read_text(encoding="utf-8"))
-    return title.partition(" — ")[2] or DAYS[SESSIONS[idx][1]]
+    return title.partition(" — ")[2] or lesson_label(*SESSIONS[idx][:2])
 
 
 def home():
     first, latest = 0, len(SESSIONS) - 1
     released = {week_number(w) for w, _, _ in SESSIONS}
     lw, ld, _ = SESSIONS[latest]
-    cta = f'<a class="primary" href="{url_for(first)}" target="_self">Start with Week 1 · {DAYS[SESSIONS[first][1]]} →</a>'
+    cta = f'<a class="primary" href="{url_for(first)}" target="_self">Start with {lesson_label(*SESSIONS[first][:2])} →</a>'
     if latest != first:
-        cta += f'<a href="{url_for(latest)}" target="_self">Latest: Week {week_number(lw)} · {DAYS[ld]}</a>'
+        cta += f'<a href="{url_for(latest)}" target="_self">Latest: {lesson_label(lw, ld)}</a>'
     cta += '<a href="credentials-setup" target="_self">Set up your credentials</a>'
     hero = f"""<div class="pa-hero">
   <div class="pa-brandline">PORA Academy · Cohort 7 · <b>Phase 3</b> · AI Automation</div>
-  <h1>Automate a real Nigerian business in eight weeks</h1>
+  <h1>Automate a real Nigerian business, one module at a time</h1>
   <p class="lede">You take Ready Delight Foods — a Lagos peanut brand run by one overworked CEO — and move its
-  marketing, orders, invoices, stock and reporting into n8n workflows and AI agents, one week at a time.</p>
+  marketing, orders, invoices, stock and reporting into n8n workflows and AI agents.</p>
   <div class="pa-sweep"></div>
   <div class="pa-cta">{cta}</div>
-  <div class="pa-facts"><div><b>8</b>weeks</div><div><b>16</b>sessions · 90 min</div>
-    <div><b>{len(released)} / 8</b>weeks released</div><div><b>1</b>business, end to end</div></div>
+  <div class="pa-facts"><div><b>8</b>modules</div><div><b>16</b>lessons · 90 min</div>
+    <div><b>{len(released)} / 8</b>modules released</div><div><b>1</b>business, end to end</div></div>
 </div>"""
 
     rows = workbook.ROWS
     case = f"""<div class="pa-section"><div class="pa-kicker">The case</div>
-<div class="pa-h2">One business, one workbook, every week</div><div class="pa-rule"></div>
+<div class="pa-h2">One business, one workbook, every module</div><div class="pa-rule"></div>
 <div class="pa-case">
   <div class="pa-card"><div class="k">Ready Delight Foods and Confectioneries</div>
     <div class="t">Roasted groundnut, peanut butter, kuli-kuli — sold across Lagos</div>
     <p>Today the CEO buys, roasts, packages, markets and sells by hand. Orders arrive by DM and phone, stock-outs are
-    found when a customer asks, and nobody can say what sold yesterday. Each week of the course takes one of those jobs
+    found when a customer asks, and nobody can say what sold yesterday. Each module of the course takes one of those jobs
     off the CEO and hands it to a workflow you build and own.</p>
     <p>Your <b>Google Sheets workbook</b> is the database: six tabs, linked by IDs, read and written by n8n.</p></div>
   <div class="pa-card"><div class="k">The reference workbook</div>
@@ -202,35 +211,35 @@ def home():
         stripe, num, _ = STRANDS[strand]
         links = [i for i, (w, _, _) in enumerate(SESSIONS) if week_number(w) == n]
         if links:
-            go = "".join(f'<a href="{url_for(i)}" target="_self" title="{escape(topic(i))}">{DAYS[SESSIONS[i][1]]} →</a>'
+            go = "".join(f'<a href="{url_for(i)}" target="_self" title="{escape(topic(i))}">{lesson_label(*SESSIONS[i][:2])} →</a>'
                          for i in links)
         else:
-            go = '<span class="soon">Opens when the week starts</span>'
+            go = '<span class="soon">Opens when the module starts</span>'
         cards.append(f'<div class="pa-week{"" if links else " locked"}" style="--c:{stripe};--c2:{num}">'
-                     f'<div class="wn"><span>Week</span><b>{n:02d}</b></div><div class="wt">{escape(title)}</div>'
+                     f'<div class="wn"><span>Module</span><b>{n:02d}</b></div><div class="wt">{escape(title)}</div>'
                      f'<div class="wd">{escape(what)}</div><div class="go">{go}</div></div>')
     seen, legend = set(), []
     for _, _, strand in PLAN:
         if strand not in seen:
             seen.add(strand)
             legend.append(f'<span style="--c:{STRANDS[strand][0]}"><i></i>{STRANDS[strand][2]}</span>')
-    weeks = (f'<div class="pa-section"><div class="pa-kicker">The eight-week map</div>'
-             f'<div class="pa-h2">Each week takes one job off the CEO</div><div class="pa-rule"></div>'
-             f'<div class="pa-sub">Released sessions open from here or from the week menus above. '
-             f'Weeks unlock as the cohort reaches them.</div>'
+    weeks = (f'<div class="pa-section"><div class="pa-kicker">The eight-module map</div>'
+             f'<div class="pa-h2">Each module takes one job off the CEO</div><div class="pa-rule"></div>'
+             f'<div class="pa-sub">Released lessons open from here or from the module menus above. '
+             f'Modules unlock as the cohort reaches them.</div>'
              f'<div class="pa-weeks">{"".join(cards)}</div><div class="pa-legend">{"".join(legend)}</div></div>')
 
-    how = """<div class="pa-section"><div class="pa-kicker">How each session works</div>
+    how = """<div class="pa-section"><div class="pa-kicker">How each lesson works</div>
 <div class="pa-h2">Present, import, build, commit</div><div class="pa-rule"></div>
 <div class="pa-how">
   <div class="pa-card" style="--c:#2e3a67"><div class="pa-step">1</div><div class="t" style="font-size:20px;margin-top:12px">Present from here</div>
-    <p>Open a session from the week menu. Use <b>Full screen</b> under the slide or press <b>F</b>; arrow keys move between slides.
+    <p>Open a lesson from the module menu. Use <b>Full screen</b> under the slide or press <b>F</b>; arrow keys move between slides.
     <b>Print / PDF</b> gives one slide per page.</p></div>
   <div class="pa-card" style="--c:#008751"><div class="pa-step">2</div><div class="t" style="font-size:20px;margin-top:12px">Import the workflows</div>
-    <p>Each session page lists its demo and exercise files. In n8n: <b>Workflows → Import from file</b>, then attach
+    <p>Each lesson page lists its demo and exercise files. In n8n: <b>Workflows → Import from file</b>, then attach
     <b>your own</b> credentials to every node — files never carry secrets.</p></div>
   <div class="pa-card" style="--c:#4597bc"><div class="pa-step">3</div><div class="t" style="font-size:20px;margin-top:12px">Build and commit</div>
-    <p>Homework is set on Thursdays and due the next Wednesday. Export each working workflow and commit it to your
+    <p>Homework is set in the second lesson of a module and due on the date given to your class. Export each working workflow and commit it to your
     <b>ready-delight-automation</b> repo with a README.</p></div>
 </div></div>"""
     foot = ('<div class="pa-foot"><span>PORA Academy · Cohort 7 · Phase 3 · AI Automation</span>'
@@ -241,14 +250,14 @@ def home():
 
 
 if not SESSIONS:
-    st.info("No sessions have been released yet.")
+    st.info("No lessons have been released yet.")
     st.stop()
 
 PAGES = [st.Page(home, title="Course", icon=":material/home:", url_path="course", default=True)]
 nav_sections = {"": [PAGES[0]],
                 "Set up": [st.Page(guide_page(f), title=t, icon=i, url_path=u) for t, i, u, f in GUIDES]}
 for i, (week, day, _) in enumerate(SESSIONS):
-    pg = st.Page(session_page(i), title=DAYS[day], icon=":material/slideshow:", url_path=f"w{week_number(week):02d}-{day[3:6]}")
+    pg = st.Page(session_page(i), title=lesson_label(week, day), icon=":material/slideshow:", url_path=f"w{week_number(week):02d}-{day[3:6]}")
     PAGES.append(pg)
     nav_sections.setdefault(week_label(week), []).append(pg)
 

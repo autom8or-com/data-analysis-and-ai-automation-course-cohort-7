@@ -1,5 +1,5 @@
 # Set up your credentials on PORA n8n
-## Phase 3 · AI Automation · start before Week 1
+## Phase 3 · AI Automation · do this before Lesson 1
 
 A **credential** is a saved login that lets n8n act for you: read your Sheet, send your email, message
 your bot. You make each one once, then pick it from a list in every workflow.
@@ -27,9 +27,9 @@ If your name is Ada Obi, your credentials are:
 | Gmail | `Gmail - Ada Obi` |
 | OpenRouter | `OpenRouter - Ada Obi` |
 | Telegram | `Telegram - Ada Obi` |
-| Google Drive (Week 4) | `Google Drive - Ada Obi` |
-| Google Docs (Week 4) | `Google Docs - Ada Obi` |
-| Second Telegram bot (Week 6) | `Telegram Agent - Ada Obi` |
+| Google Drive (Module 4) | `Google Drive - Ada Obi` |
+| Google Docs (Module 4) | `Google Docs - Ada Obi` |
+| Second Telegram bot (Module 6) | `Telegram Agent - Ada Obi` |
 
 Use the same name you registered with, spelled the same way every time. The whole class shares one n8n
 server, so the instructor needs your name to find your credential when you ask for help.
@@ -88,9 +88,9 @@ This is the longest one, so do it before class. Follow the
   them, so remember that before you publish a workflow file.
 - **If a key leaks:** cancel it where you made it (OpenRouter **Keys**, or BotFather `/revoke`), create a new
   one, and paste it into the same n8n credential. Every workflow using it recovers.
-- Google sign-ins expire every 7 days. Open the credential and reconnect each Wednesday.
+- Google sign-ins expire every 7 days. Open the credential and reconnect before your first lesson of every week.
 
-## Ready for Week 1?
+## Ready for Lesson 1?
 - [ ] I can log in at pora.aiautom8or.com
 - [ ] Google Sheets and Gmail say **Account connected**
 - [ ] OpenRouter has $10 and my key has a credit limit

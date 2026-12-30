@@ -1,6 +1,6 @@
-"""Week 1 Wednesday — Business brief + credentials lab.
+"""Lesson 1 (Module 1; internal key w01_wed) — Business brief + credentials lab.
 
-Diagram facts come from the Week 1 workflows on n8n and their pinned test run
+Diagram facts come from the Module 1 workflows on n8n and their pinned test run
 (Telegram update used in the chat-ID exercise, 16 Nov 2026).
 """
 from deck import (AMBER_600, DANGER, EMERALD_800, INDIGO, INK_600, INK_700, MONO, SKY_700, TEXT, WHITE,
@@ -11,18 +11,18 @@ import glob
 import json
 import os
 
-# the Week 1 files students import (solutions are gitignored and never listed)
+# the Module 1 files students import (solutions are gitignored and never listed)
 _WEEK = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
                                       "weeks-01-08-teaching", "week-01-*")))[0]
 WEEK1_FILES = sorted(glob.glob(os.path.join(_WEEK, "*", "lecture-materials", "workflows", "*.json"))
                      + glob.glob(os.path.join(_WEEK, "*", "exercises", "*.json")),
-                     key=lambda f: (not os.path.basename(f).startswith("w01-wed"), os.path.basename(f)))
+                     key=lambda f: (os.path.basename(f)))
 WEEK1_NAMES = [json.load(open(f, encoding="utf-8"))["name"] for f in WEEK1_FILES]
 
 META = {
-    "title": "Week 1 · Wednesday — Credentials lab",
+    "title": "Module 1 · Lesson 1 — Credentials lab",
     "brand": "PORA Academy · <b>Phase 3</b> · AI Automation",
-    "session": "Week 01 · Wednesday",
+    "session": "Module 01 · Lesson 1",
     "source": "Ready Delight Foods teaching case · PORA Academy Cohort 7",
     "sections": [("brief", "The brief"), ("n8n", "n8n"), ("keys", "Credentials"), ("lab", "The lab"),
                  ("check", "Done looks like"), ("fix", "When it breaks")],
@@ -32,15 +32,15 @@ META = {
 # ── 1 · one person, five jobs ──────────────────────────────────────────────
 def ceo_hub():
     c = Canvas("w01-wed-ceo-hub", "Ready Delight today: every job runs through the CEO",
-               "Hub diagram with the CEO at the centre connected to five jobs; four of them are tagged with the course week that automates them, and production stays manual.",
+               "Hub diagram with the CEO at the centre connected to five jobs; four of them are tagged with the course module that automates them, and production stays manual.",
                1160, 440)
     W, H = 300, 84
-    left = [("MARKET", "Posts and DM replies", "today: when there is time", "W2–3 · AI content + leads"),
-            ("SELL", "Orders by phone and DM", "today: no order record", "W4 · order form + invoices"),
-            ("DELIVER", "Dispatch and follow-up", "today: no status updates", "W5 · delivery + feedback")]
-    right = [("BUY", "Raw groundnut and jars", "today: stock-outs found late", "W5 · stock + supplier POs"),
+    left = [("MARKET", "Posts and DM replies", "today: when there is time", "M2–3 · AI content + leads"),
+            ("SELL", "Orders by phone and DM", "today: no order record", "M4 · order form + invoices"),
+            ("DELIVER", "Dispatch and follow-up", "today: no status updates", "M5 · delivery + feedback")]
+    right = [("BUY", "Raw groundnut and jars", "today: stock-outs found late", "M5 · stock + supplier POs"),
              ("MAKE", "Roast, prep, package", "hands-on work", "stays manual"),
-             ("OVERSEE", "Know how the day went", "today: memory and WhatsApp", "W6 · morning briefing agent")]
+             ("OVERSEE", "Know how the day went", "today: memory and WhatsApp", "M6 · morning briefing agent")]
     ys = [16, 156, 296]
     hub_x, hub_y, hub_w, hub_h = 470, 160, 220, 76
     # connectors first
@@ -306,37 +306,37 @@ def done_board():
     return f'<div class="tiles fill" style="grid-template-columns:repeat(3,1fr)">{cells}</div>'
 
 
-# ── 8 · folders: one per week, one shared ──────────────────────────────────
+# ── 8 · folders: one per module, one shared ──────────────────────────────────
 def folder_tree():
-    c = Canvas("w01-wed-folders", "One course folder, one folder per week, one shared folder",
-               "Folder tree in n8n: a Pora-Cohort7-Phase3-Automation folder holds Week 01, Week 02 and Week 03 folders, more week folders added as each week starts, and a Shared folder; Week 01 opens to this week's demo and exercise workflows, and a workflow name is split into week, day, role and what it does.",
+    c = Canvas("w01-wed-folders", "One course folder, one folder per module, one shared folder",
+               "Folder tree in n8n: a Pora-Cohort7-Phase3-Automation folder holds Module 01, Module 02 and Module 03 folders, more module folders added as each module starts, and a Shared folder; Module 01 opens to this module's demo and exercise workflows, and a workflow name is split into lesson, role and what it does.",
                780, 440)
     c.zone(10, 30, 330, 366, "Pora-Cohort7-Phase3-Automation")
     c.path([(320, 79), (378, 79)], "accent")
-    rows = [("Week 01", "today's workflows", "focal"), ("Week 02", "AI content", "step"),
-            ("Week 03", "marketing and leads", "step")]
+    rows = [("Module 01", "today's workflows", "focal"), ("Module 02", "AI content", "step"),
+            ("Module 03", "marketing and leads", "step")]
     for i, (name, sub, kind) in enumerate(rows):
         c.node(30, 56 + i * 60, 290, 46, name, sub, kind=kind, name_size=13)
-    c.node(30, 236, 290, 46, "Week 04, 05 …", "add each one as the week starts", kind="ghost", name_size=12)
-    c.node(30, 314, 290, 58, "Shared", "reused workflows, like your bot", "EVERY WEEK", "store", name_size=13)
-    # what Week 01 holds
+    c.node(30, 236, 290, 46, "Module 04, 05 …", "add each one as the module starts", kind="ghost", name_size=12)
+    c.node(30, 314, 290, 58, "Shared", "reused workflows, like your bot", "EVERY MODULE", "store", name_size=13)
+    # what Module 01 holds
     c.rect(380, 30, 390, 30 + 34 * len(WEEK1_NAMES) + 10, WHITE, "#c1c7dd", rx=10, layer="nodes")
-    c.text(396, 52, f"INSIDE WEEK 01 · {len(WEEK1_NAMES)} WORKFLOWS", 9.5, INK_600, MONO, 700, layer="nodes", ls="0.12em")
+    c.text(396, 52, f"INSIDE MODULE 01 · {len(WEEK1_NAMES)} WORKFLOWS", 9.5, INK_600, MONO, 700, layer="nodes", ls="0.12em")
     for i, n in enumerate(WEEK1_NAMES):
         y = 64 + i * 34
         c.rect(394, y, 362, 26, WHITE, "#d7dae1", rx=6, layer="nodes")
         c.text(406, y + 17, n, 10.5, INDIGO, MONO, layer="nodes")
     # the naming pattern
     c.zone(380, 238, 390, 158, "Name pattern", tone="link")
-    c.text(396, 268, "W01 Wed · Exercise · Find my Telegram chat ID", 11.5, INDIGO, MONO, 700)
-    parts = [("W01", "WEEK", 50), ("Wed", "DAY", 50), ("Exercise", "ROLE", 72), ("Find my Telegram chat ID", "WHAT IT DOES", 178)]
+    c.text(396, 268, "L01 · Exercise · Find my Telegram chat ID", 11.5, INDIGO, MONO, 700)
+    parts = [("L01", "LESSON", 72), ("Exercise", "ROLE", 84), ("Find my Telegram chat ID", "WHAT IT DOES", 178)]
     x = 396
     for name, tag, w in parts:
         c.node(x, 284, w, 54, name, "", tag, "brand", name_size=11.5)
         x += w + 4
     c.text(396, 364, "Role: Demo, Exercise or Homework.", 11, INK_600, TEXT)
-    c.text(396, 382, "Same pattern in every week's folder.", 11, INK_600, TEXT)
-    c.legend([("focal", "this week"), ("step", "week folder"), ("store", "shared folder"),
+    c.text(396, 382, "Same pattern in every module's folder.", 11, INK_600, TEXT)
+    c.legend([("focal", "this module"), ("step", "module folder"), ("store", "shared folder"),
               ("box-#ffffff-#d7dae1", "workflow"), ("brand", "name part")], y=424)
     c.h = 440
     return c.render()
@@ -403,13 +403,13 @@ def practice_board():
 
 
 SLIDES = [
-    {"sec": "brief", "kind": "cover", "kicker": "Week 01 · Wednesday",
+    {"sec": "brief", "kind": "cover", "kicker": "Module 01 · Lesson 1",
      "title": "Credentials first, then everything else",
      "lede": "Today every student connects Google, OpenRouter and Telegram to n8n, and proves all four credentials work with one small workflow.",
      "facts": [("90 min", "session"), ("4", "credentials"), ("3", "providers"), ("1", "proof-of-life run")]},
 
-    {"sec": "brief", "kind": "figure", "kicker": "The brief · Ready Delight Foods", "title": "One person runs five jobs — the course takes them off, one week at a time",
-     "lede": "A Lagos peanut brand: roasted groundnut, peanut butter, kuli-kuli. Every job below goes through the CEO, by hand. The green tags show which week automates it.",
+    {"sec": "brief", "kind": "figure", "kicker": "The brief · Ready Delight Foods", "title": "One person runs five jobs — the course takes them off, one module at a time",
+     "lede": "A Lagos peanut brand: roasted groundnut, peanut butter, kuli-kuli. Every job below goes through the CEO, by hand. The green tags show which module automates it.",
      "figure": ceo_hub(), "cols": "1fr"},
 
     {"sec": "n8n", "kind": "figure", "kicker": "n8n · anatomy", "title": "Five things to point at on any n8n canvas",
@@ -455,7 +455,7 @@ SLIDES = [
                            "Google hands n8n the tokens; n8n encrypts them.",
                            "Every Sheets node sends that token, never a password…",
                            "…and gets your rows back."],
-                    note=("Weekly", "Test-mode tokens expire after 7 days: reconnect Google every Wednesday.")),
+                    note=("Weekly", "Test-mode tokens expire after 7 days: reconnect Google before your first lesson of every week.")),
      "source": "Google OAuth 2.0 authorisation-code flow · n8n Google OAuth2 credential"},
 
     {"sec": "keys", "kind": "figure", "kicker": "Credentials · where they live", "title": "A secret moves once, into n8n — then only its name travels",
@@ -466,35 +466,35 @@ SLIDES = [
                            [["Credential store", "Yes — encrypted"], ["Exported JSON", "No — name + ID"],
                             ["Node text field", "Yes — in plain text ✕"], ["Screenshot / chat", "Yes, if visible ✕"]]),
                     note=("Shared instance", "The instructor is admin on our n8n. On a client's system, the client owns the instance and the keys.")),
-     "source": "n8n credential storage · exported workflow JSON (Week 1 files)"},
+     "source": "n8n credential storage · exported workflow JSON (Module 1 files)"},
 
-    {"sec": "lab", "kind": "figure", "kicker": "The lab · folders first", "title": "Give every week its own folder before you import anything",
-     "lede": "Every week adds new workflows to your n8n. One course folder, a folder per week and a shared folder keep them easy to find, and the name tells you what each one is.",
+    {"sec": "lab", "kind": "figure", "kicker": "The lab · folders first", "title": "Give every module its own folder before you import anything",
+     "lede": "Every module adds new workflows to your n8n. One course folder, a folder per module and a shared folder keep them easy to find, and the name tells you what each one is.",
      "figure": folder_tree(),
-     "aside": aside(callout="When something breaks in Week 5, you know where to look.",
+     "aside": aside(callout="When something breaks in Module 5, you know where to look.",
                     steps=["In n8n, open **Personal** → **Create folder**: `Pora-Cohort7-Phase3-Automation`.",
-                           "Inside it, create `Week 01`; add the next week's folder when that week starts.",
-                           "Add a `Shared` folder for workflows every week reuses, like your bot.",
-                           "Open `Week 01` → **Create workflow** → **⋯ Import from File**, so each file lands there.",
-                           "Name your own builds the same way: `W01 Thu · Homework · …`."],
-                    note=("Already imported?", "Open the workflow's **⋯** menu → **Move** and pick its week's folder.")),
-     "source": "Instructor's n8n: the same folders, with Week 1's workflows in Week 01 · names from the Week 1 workflow files"},
+                           "Inside it, create `Module 01`; add the next module's folder when that module starts.",
+                           "Add a `Shared` folder for workflows every module reuses, like your bot.",
+                           "Open `Module 01` → **Create workflow** → **⋯ Import from File**, so each file lands there.",
+                           "Name your own builds the same way: `L02 · Homework · …`."],
+                    note=("Already imported?", "Open the workflow's **⋯** menu → **Move** and pick its module's folder.")),
+     "source": "Course folder layout · names from the Module 1 workflow files"},
 
     {"sec": "lab", "kind": "figure", "kicker": "The lab · proof of life", "title": "One run tests every credential, in order",
      "lede": "The demo calls three services in a row. If a credential is wrong, the run stops at that hop with a recognisable error.",
      "figure": proof_trace(),
-     "aside": aside(steps=["Import `w01-wed-demo-proof-of-life.json`.",
+     "aside": aside(steps=["Import `l01-demo-proof-of-life.json`.",
                            "Attach your four credentials; set your chat ID and Gmail.",
                            "Click **Execute workflow**.",
                            "Red node? Match it to the red chip under that hop.",
                            "Both messages arrive → you are done."],
                     note=("Cost", "One greeting is a few hundred tokens — check the OpenRouter activity page after the run.")),
-     "source": "Workflow: W01 Wed · Demo · Send proof-of-life greeting · lecture-materials/workflows/"},
+     "source": "Workflow: L01 · Demo · Send proof-of-life greeting · lecture-materials/workflows/"},
 
     {"sec": "lab", "kind": "figure", "kicker": "The lab · exercise", "title": "Your chat ID is three levels deep in every message",
      "lede": "Telegram sends n8n one JSON object per message. Follow `message → chat → id` and drag it into the empty field.",
      "figure": chat_id_json(),
-     "aside": aside(steps=["Import `w01-wed-exercise-find-chat-id.json`.",
+     "aside": aside(steps=["Import `l01-exercise-find-chat-id.json`.",
                            "Open the trigger → **Listen for test event**.",
                            "Message your bot anything.",
                            "Drag `message.chat.id` into `chat_id`.",
@@ -511,6 +511,6 @@ SLIDES = [
      "figure": triage_tree(), "cols": "1fr"},
 
     {"sec": "fix", "kind": "figure", "kicker": "Practice · 5 minutes in pairs", "title": "Three questions, then the exit check",
-     "lede": "No homework today — Thursday assigns the week's homework.",
+     "lede": "No homework today. Lesson 2 sets the homework for this module.",
      "figure": practice_board(), "cols": "1fr"},
 ]
