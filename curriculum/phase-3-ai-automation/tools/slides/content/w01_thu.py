@@ -1,4 +1,4 @@
-"""Week 1 Thursday — The workbook + first real workflows.
+"""Lesson 2 (Module 1; internal key w01_thu) — The workbook + first real workflows.
 
 Every Ready Delight figure on these slides is computed from the reference
 workbook (data.py) when the deck is built; the n8n test runs of the demo and
@@ -11,9 +11,9 @@ from deck import (AMBER, AMBER_600, EMERALD, EMERALD_100, EMERALD_800, GOLD_100,
 from draw import Canvas, tw
 
 META = {
-    "title": "Week 1 · Thursday — The workbook and first workflows",
+    "title": "Module 1 · Lesson 2 — The workbook and first workflows",
     "brand": "PORA Academy · <b>Phase 3</b> · AI Automation",
-    "session": "Week 01 · Thursday",
+    "session": "Module 01 · Lesson 2",
     "source": "Source: Ready Delight reference workbook (resources/ready-delight-workbook) · n8n test runs, 16 Nov 2026",
     "sections": [("book", "The workbook"), ("read", "Read & shape"), ("demo", "Demo"), ("ex", "Exercise"),
                  ("bugs", "Silent bugs"), ("hw", "Homework")],
@@ -312,13 +312,13 @@ def homework_map():
     for name, when, reads in hw:
         cells = "".join(f'<td class="{"ok" if t in reads else ""}" style="text-align:center;font-family:Space Mono,monospace;font-weight:700">{"read" if t in reads else "·"}</td>' for t in tabs)
         body += f'<tr><td class="rowh">{name}</td><td>{when}</td>{cells}</tr>'
-    body += ('<tr><td class="rowh">Workbook<small>complete all six tabs</small></td><td>by Wednesday</td>'
+    body += ('<tr><td class="rowh">Workbook<small>complete all six tabs</small></td><td>by the due date</td>'
              + "".join(f'<td style="text-align:center;font-family:Space Mono,monospace">{n}</td>' for n in ("≥10", "≥20", "≥15", "each order", "≥5", "≥10")) + "</tr>")
     return f'<table class="mx"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
 
 
 SLIDES = [
-    {"sec": "book", "kind": "cover", "kicker": "Week 01 · Thursday",
+    {"sec": "book", "kind": "cover", "kicker": "Module 01 · Lesson 2",
      "title": "Your workbook is the database",
      "lede": "You build the Ready Delight Google Sheet, then make n8n read it, reshape it and email it every morning — without you.",
      "facts": [("6", "tabs"), (str(TOTAL_ROWS), "reference rows"), ("1", "scheduled report"), ("3", "homework workflows")]},
@@ -354,14 +354,14 @@ SLIDES = [
     {"sec": "demo", "kind": "figure", "kicker": "Demo · morning stock report", "title": f"{N} rows in, one email out — Aggregate is the step that makes it one",
      "lede": "n8n runs every node once per item. Without Aggregate, Gmail would send one email per product.",
      "figure": item_flow(),
-     "aside": aside(steps=["Import `w01-thu-demo-morning-stock-report.json`; attach Sheets + Gmail, pick your workbook.",
+     "aside": aside(steps=["Import `l02-demo-morning-stock-report.json`; attach Sheets + Gmail, pick your workbook.",
                            "Schedule fires at 08:00 Lagos time.",
                            f"Sheets returns **{N} items** — one per product row.",
                            "Edit Fields builds one `line` per item.",
                            "Aggregate collects the lines into **1 item**.",
                            "Gmail runs once and sends one report."],
                     note=("Rule", "Aggregate before any notify step: one message, not ten.")),
-     "source": "Workflow: W01 Thu · Demo · Email morning stock report · n8n test run 16 Nov 2026"},
+     "source": "Workflow: L02 · Demo · Email morning stock report · n8n test run 16 Nov 2026"},
 
     {"sec": "demo", "kind": "figure", "kicker": "Demo · expected output", "title": f"The email lists {N} products — and the lines must add up to {naira(TOTAL_STOCK_VALUE)}",
      "lede": "Check the report against the Sheet before you trust it. These are the values the reference workbook produces.",
@@ -373,9 +373,9 @@ SLIDES = [
                                                   ["Timezone setting", "`Africa/Lagos`"]]))},
 
     {"sec": "ex", "kind": "figure", "kicker": "Exercise · low-stock report", "title": "Same workflow, two runs: the counts tell you which branch fires",
-     "lede": "Import `w01-thu-exercise-low-stock-report-starter.json`, then build the filter and both branches. Green chips are today's data, indigo a day when nothing is low; the yellow note is the setting most people miss.",
+     "lede": "Import `l02-exercise-low-stock-report-starter.json`, then build the filter and both branches. Green chips are today's data, indigo a day when nothing is low; the yellow note is the setting most people miss.",
      "figure": exercise_flow(), "cols": "1fr",
-     "source": "Workflow: W01 Thu · Solution · Email low-stock report · both runs tested on n8n with pinned rows, 16 Nov 2026"},
+     "source": "Workflow: L02 low-stock report, finished version · both runs tested on n8n with pinned rows, 16 Nov 2026"},
 
     {"sec": "bugs", "kind": "figure", "kicker": "Silent bug 1 · text vs numbers", "title": f"Compare as text and the report misses the most urgent product",
      "lede": f"If a Filter compares the cells as text, “9” sorts after “15”. With today's data that drops {', '.join(p['name'] for p in LOW if p not in STRING_FLAGGED)} from the report — the product closest to running out.",
@@ -397,11 +397,11 @@ SLIDES = [
                     note=("Rate limits", "Google caps reads per minute for your project and your account. A per-row loop hits that cap long before your data runs out.")),
      "source": "Lagos = West Africa Time (UTC+1, no DST) · call counts from workflow design and Order_Items.csv row count"},
 
-    {"sec": "hw", "kind": "figure", "kicker": "Homework · due next Wednesday", "title": "Finish the workbook, then automate three reports from it",
+    {"sec": "hw", "kind": "figure", "kicker": "Homework 1 · due on the date given to your class", "title": "Finish the workbook, then automate three reports from it",
      "lede": "Each row is a workflow; the green cells are the tabs it must read. Workflow 3 is your first join between tabs.",
      "figure": homework_map(),
      "aside": aside(steps=["Complete all six tabs to the minimum row counts.",
-                           "Build the three workflows in your `Week 01` folder, named `W01 Thu · Homework · …`.",
+                           "Build the three workflows in your `Module 01` folder, named `L02 · Homework · …`.",
                            "Export each workflow's JSON.",
                            "Commit to a GitHub repo `ready-delight-automation` with a README and one screenshot per workflow.",
                            "Share your workbook view-only with the instructor."],

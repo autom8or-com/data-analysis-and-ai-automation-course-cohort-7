@@ -100,9 +100,9 @@ jobs:
         run: |
           cd "$SLIDES" && python build.py
           cd "$GITHUB_WORKSPACE"
-          if ! git diff --quiet -- "$PHASE/weeks-01-08-teaching"; then
+          if ! git diff --quiet -- "$PHASE/weeks-01-08-teaching" "$PHASE/resources/setup"; then
             echo "::error::Committed decks differ from a fresh build. Run tools/slides/build.py and commit the result."
-            git diff --stat -- "$PHASE/weeks-01-08-teaching"
+            git diff --stat -- "$PHASE/weeks-01-08-teaching" "$PHASE/resources/setup"
             exit 1
           fi
 

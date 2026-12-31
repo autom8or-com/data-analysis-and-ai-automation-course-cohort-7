@@ -42,7 +42,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from build import SESSIONS, WEEKS  # noqa: E402
+from build import SESSIONS, WEEKS, deck_path as path_of  # noqa: E402
 import data  # noqa: E402
 
 TOL = 1.5  # px slack for anti-aliasing and font metrics
@@ -303,6 +303,8 @@ def check_deck(page, name, deck_path, shots):
     # every file the app offers for this session must be named on a slide, so students know
     # which file to import at which point (Week 1 feedback: Thursday named none of its files)
     session = os.path.dirname(os.path.dirname(deck_path))
+    if name == "setup" and "w01_wed" in SESSIONS:  # the Setup page offers Lesson 1's two files
+        session = os.path.join(WEEKS, *SESSIONS["w01_wed"])
     all_text = " ".join(deck_text)
     for folder in ("lecture-materials/workflows", "exercises"):
         for f in sorted(glob.glob(os.path.join(session, folder, "*.json"))):
@@ -355,12 +357,12 @@ def check_app(page, base):
 
     check_icons("home")
     links = page.evaluate("[...document.querySelectorAll('.pa-week .go a')].map(a => a.getAttribute('href'))")
-    for name, (week, day) in SESSIONS.items():
-        deck = os.path.join(WEEKS, week, day, "slides", "deck.html")
+    for name in ["setup", *SESSIONS]:
+        deck = path_of(name)
         if not os.path.exists(deck):
             continue
-        path = f"w{int(week[5:7]):02d}-{day[3:6]}"
-        if path not in links:
+        path = "setup-slides" if name == "setup" else name.replace("_", "-")
+        if name != "setup" and path not in links:
             add("error", "home", f"home page has no link to {path}")
         page.goto(base.rstrip("/") + "/" + path)
         frame_el = page.wait_for_selector("iframe", timeout=30000)
@@ -374,7 +376,7 @@ def check_app(page, base):
         i = links.index(path) if path in links else -1
         want_links = [links[k] for k in (i - 1, i + 1) if i >= 0 and 0 <= k < len(links)]
         got_links = page.evaluate("[...document.querySelectorAll('[data-testid=\"stPageLink\"] a')].map(a => a.getAttribute('href').split('/').pop())")
-        if got_links != want_links:
+        if name != "setup" and got_links != want_links:
             add("error", path, f"previous/next links go to {got_links}, expected {want_links}")
         # the frame fits the slide on every screen, and a new slide starts below the app's top bar
         for w, h in ((360, 740), (844, 390), (820, 1180), (1366, 650), (1920, 1080)):
@@ -423,7 +425,7 @@ def main():
     ap.add_argument("--json", help="write the report here")
     a = ap.parse_args()
 
-    names = a.sessions or [n for n, (w, d) in SESSIONS.items() if os.path.exists(os.path.join(WEEKS, w, d, "slides", "deck.html"))]
+    names = a.sessions or [n for n in ["setup", *SESSIONS] if os.path.exists(path_of(n))]
     report, errors = {}, 0
     if not names and not a.app:
         print("No built decks to check (unreleased weeks are gitignored).")
@@ -432,8 +434,7 @@ def main():
         browser = p.chromium.launch()
         page = browser.new_page()
         for name in names:
-            week, day = SESSIONS[name]
-            total, issues = check_deck(page, name, os.path.join(WEEKS, week, day, "slides", "deck.html"), a.shots)
+            total, issues = check_deck(page, name, path_of(name), a.shots)
             report[name] = {"slides": total, "issues": issues}
         if a.app:
             report["app"] = {"issues": check_app(page, a.app)}

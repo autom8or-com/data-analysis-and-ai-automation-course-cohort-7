@@ -1,7 +1,7 @@
-"""Build session slide decks into the week folders.
+"""Build session slide decks into the week folders, and the Setup deck into resources/setup.
 
 Usage:  python3 build.py            # every session in SESSIONS
-        python3 build.py w01_wed    # one session
+        python3 build.py w01_wed    # one session (or: setup)
 """
 import importlib
 import os
@@ -33,12 +33,17 @@ def discover():
 
 # session module → (week folder, day folder)
 SESSIONS = discover()
+# the Setup deck belongs to no lesson, so it sits beside the setup guides (resources/ is in the app's image)
+SETUP_DECK = os.path.join(PHASE, "resources", "setup", "slides", "deck.html")
+
+
+def deck_path(name):
+    return SETUP_DECK if name == "setup" else os.path.join(WEEKS, *SESSIONS[name], "slides", "deck.html")
 
 
 def build(name):
     mod = importlib.import_module(name)
-    week, day = SESSIONS[name]
-    out = os.path.join(WEEKS, week, day, "slides", "deck.html")
+    out = deck_path(name)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as fh:
         fh.write(render(mod.META, mod.SLIDES))
@@ -46,5 +51,5 @@ def build(name):
 
 
 if __name__ == "__main__":
-    for n in sys.argv[1:] or SESSIONS:
+    for n in sys.argv[1:] or ["setup", *SESSIONS]:
         build(n)

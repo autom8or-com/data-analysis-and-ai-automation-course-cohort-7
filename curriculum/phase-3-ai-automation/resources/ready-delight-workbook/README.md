@@ -17,6 +17,6 @@ One CSV per Google Sheets tab. This is the instructor's reference dataset: every
 2. For each CSV: add a tab with the same name (no `.csv`), then **File → Import → Upload → Replace current sheet**.
 3. Keep row 1 as headers, exactly as they are. The workflows match columns by header name.
 
-Students build their own workbook in Week 1. They can import `Products.csv` and `Suppliers.csv` to save class time, and add their own customers and orders as homework.
+Students build their own workbook in Module 1. They can import `Products.csv` and `Suppliers.csv` to save class time, and add their own customers and orders as homework.
 
 All names, phone numbers and email addresses are fictional.
