@@ -109,8 +109,9 @@ data-analysis-and-ai-automation-course-cohort-7/
 │   │   └── teaching-curriculum.md          ← 4-week Streamlit dashboard project (4 groups)
 │   │
 │   └── phase-3-ai-automation/
-│       ├── teaching-curriculum.md          ← full 24-week Ready Delight curriculum
-│       └── weeks-01-24-teaching/
+│       ├── app/                            ← course site
+│       ├── resources/                      ← setup guides, Setup slides, reference workbook
+│       └── weeks-01-08-teaching/           ← released modules (the full plan is instructor-only)
 │
 └── datasets/
     ├── phase-1-excel/
@@ -144,7 +145,7 @@ data-analysis-and-ai-automation-course-cohort-7/
 | **2a — Python** | Google Colab + pandas | 2 hrs | 8 | Olist (11 CSVs) | `curriculum/phase-2a-python/teaching-curriculum.md` |
 | **2b — SQL** | Google Colab + SQLite | 2 hrs | 8 | Olist (SQLite in-memory) | `curriculum/phase-2b-sql/teaching-curriculum.md` |
 | **2c — Capstone** | Streamlit + GitHub | 2 hrs | 4 | Olist | `curriculum/phase-2c-capstone/teaching-curriculum.md` |
-| **3 — AI Automation** | n8n + Google Sheets | 90 min | 8 | Ready Delight Foods (each student's own Google Sheet) | `curriculum/phase-3-ai-automation/teaching-curriculum.md` |
+| **3 — AI Automation** | n8n + Google Sheets | 90 min | 8 | Ready Delight Foods (each student's own Google Sheet) | `teaching-curriculum.md` in each released module's folder |
 
 ---
 
