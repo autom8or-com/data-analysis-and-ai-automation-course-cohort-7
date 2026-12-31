@@ -101,6 +101,7 @@ If a file appears missing, check `.gitignore` before assuming it doesn't exist.
 
 Before starting any content generation pipeline, verify these files exist on disk:
 - `curriculum/phase-2a-python/teaching-curriculum.md` (gitignored — check disk, not git)
+- `curriculum/phase-3-ai-automation/teaching-curriculum.md` (gitignored by the `.gitignore` in that folder; the current copy is in the instructor's private Phase 3 repo, on its newest week branch). The slides release workflow never publishes this file
 
 If missing, stop and tell the user immediately. Do not infer or fabricate content.
 

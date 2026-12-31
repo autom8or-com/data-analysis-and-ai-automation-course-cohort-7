@@ -4,7 +4,7 @@
 **Duration:** 90 minutes
 **Module:** 01 of 8
 **Lesson:** 1 of 16
-**Full detail:** `curriculum/phase-3-ai-automation/teaching-curriculum.md` → Week 1 (Module 1), Session 1
+**Full detail:** `../teaching-curriculum.md` → Lesson 1
 
 ---
 

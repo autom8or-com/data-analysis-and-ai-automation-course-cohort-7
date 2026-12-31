@@ -115,7 +115,7 @@ with `content/n8n-week-`:
 
 | Need | Where |
 |---|---|
-| `curriculum/phase-3-ai-automation/teaching-curriculum.md` | on disk (tracked) |
+| `curriculum/phase-3-ai-automation/teaching-curriculum.md` | on disk, not in this public repo: copy it from the instructor's private Phase 3 repo. If it is missing, stop and say so |
 | n8n connector to the **personal** instance | Routine → Connectors |
 | Google Drive connector (solutions upload) | Routine → Connectors |
 | `INSTRUCTOR_N8N_PROJECT_ID` | Routine env — the instructor's personal project id |
